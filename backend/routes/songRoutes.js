@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {
-  getSongs, getSongById, searchSongs, searchItunesPreview,
+  getSongs, getSongById, searchSongs, searchExternalSongs,
   createSong, getGenres, updateSong, deleteSong,
   getSongLyrics, getArtistSongs, getMySongs,
 } = require('../controllers/songController');
@@ -9,7 +9,7 @@ const { protect, isAdmin, isMusician } = require('../middleware/auth');
 
 router.get('/search', searchSongs);
 router.get('/genres', getGenres);
-router.get('/itunes-preview', protect, isMusician, searchItunesPreview);
+router.get('/external-search', protect, isMusician, searchExternalSongs);
 router.get('/my', protect, isMusician, getMySongs);
 router.get('/artist/:name', getArtistSongs);
 

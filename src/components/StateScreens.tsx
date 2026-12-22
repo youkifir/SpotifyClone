@@ -48,7 +48,7 @@ export function ErrorScreen({ message, onRetry, retryLabel = 'Спробуват
       {onRetry && (
         <button
           onClick={onRetry}
-          className="flex items-center gap-2 px-5 py-2 bg-[#1db954] text-black text-sm font-semibold rounded-full hover:bg-[#1ed760] transition-colors"
+          className="flex items-center gap-2 px-5 py-2 bg-[#1ed760] text-black text-sm font-semibold rounded-full hover:bg-[#3be477] transition-colors"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="1 4 1 10 7 10" />
@@ -93,7 +93,7 @@ interface LoadingScreenProps {
 export function LoadingScreen({ label = 'Завантаження...' }: LoadingScreenProps) {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <div className="w-10 h-10 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+      <div className="w-10 h-10 border-2 border-[#1ed760] border-t-transparent rounded-full animate-spin" />
       <p className="text-neutral-400 text-sm">{label}</p>
     </div>
   )

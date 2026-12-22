@@ -191,7 +191,7 @@ function AddToPlaylistMenu({ songId, onClose, anchorEl }: AddToPlaylistMenuProps
                 disabled={!!addingId || isAdded}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 transition-colors text-left group
                   ${isAdded
-                    ? 'bg-[#1db954]/10 cursor-default'
+                    ? 'bg-[#1ed760]/10 cursor-default'
                     : isError
                     ? 'hover:bg-red-500/10'
                     : 'hover:bg-[#3a3a3a] active:bg-[#444] cursor-pointer'
@@ -215,14 +215,14 @@ function AddToPlaylistMenu({ songId, onClose, anchorEl }: AddToPlaylistMenuProps
                   ) : isAdding ? (
                     <span className="text-neutral-400">Додаємо...</span>
                   ) : (
-                    <span className={isAdded ? 'text-[#1db954]' : 'text-white'}>{p.name}</span>
+                    <span className={isAdded ? 'text-[#1ed760]' : 'text-white'}>{p.name}</span>
                   )}
                 </span>
 
                 {/* Іконка стану */}
                 <span className="shrink-0 w-4 h-4 flex items-center justify-center">
                   {isAdded ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1db954" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1ed760" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   ) : isAdding ? (

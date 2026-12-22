@@ -7,17 +7,13 @@ import CollageCard from '../components/CollageCard'
 import { usePlayer } from '../context/usePlayer'
 import { useLanguage } from '../context/LanguageContext'
 import { useNavigate } from 'react-router-dom'
+import { COVER_FALLBACK, resolveImage } from '../utils/image'
+import { useCoverColor } from '../hooks/useCoverColor'
+import { ChevronLeftIcon, ChevronRightIcon, HeartIcon } from '../components/icons'
 
 const API = 'http://localhost:5000'
 
-// Функция для безопасного определения пути к изображению
-const getSafeImgSrc = (imgStr: string | undefined | null): string => {
-  if (!imgStr) return ''
-  if (imgStr.startsWith('http') || imgStr.startsWith('data:')) {
-    return imgStr
-  }
-  return `${API}/${imgStr}`
-}
+type HomeFilter = 'all' | 'playlists' | 'tracks' | 'artists'
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -78,28 +74,24 @@ function ScrollSection({
 
   return (
     <section>
-      <div className="flex items-center justify-between mb-3 sm:mb-4">
-        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white">{title}</h2>
+      <div className="flex items-center justify-between mb-1">
+        <h2 className="text-xl md:text-2xl font-bold text-white">{title}</h2>
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => scroll('left')}
             disabled={!canLeft}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200
-              ${canLeft ? 'bg-[#3e3e3e] hover:bg-[#4e4e4e] hover:scale-105 text-white cursor-pointer shadow-md' : 'bg-[#1a1a1a] text-neutral-700 cursor-default opacity-50'}`}
+              ${canLeft ? 'bg-black/50 hover:bg-[#2a2a2a] text-white cursor-pointer' : 'text-white/25 cursor-default'}`}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
+            <ChevronLeftIcon size={16} />
           </button>
           <button
             onClick={() => scroll('right')}
             disabled={!canRight}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200
-              ${canRight ? 'bg-[#3e3e3e] hover:bg-[#4e4e4e] hover:scale-105 text-white cursor-pointer shadow-md' : 'bg-[#1a1a1a] text-neutral-700 cursor-default opacity-50'}`}
+              ${canRight ? 'bg-black/50 hover:bg-[#2a2a2a] text-white cursor-pointer' : 'text-white/25 cursor-default'}`}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
+            <ChevronRightIcon size={16} />
           </button>
         </div>
       </div>
@@ -110,7 +102,7 @@ function ScrollSection({
         <div className="flex items-center gap-3 pl-1">
           <p className="text-red-500 text-sm">{error}</p>
           {onRetry && (
-            <button onClick={onRetry} className="text-xs text-[#1db954] hover:underline cursor-pointer">
+            <button onClick={onRetry} className="text-xs text-[#1ed760] hover:underline cursor-pointer">
               Retry
             </button>
           )}
@@ -120,8 +112,7 @@ function ScrollSection({
       ) : (
         <div
           ref={scrollRef}
-          className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1"
-          style={{ scrollSnapType: 'x mandatory' }}
+          className="flex overflow-x-auto no-scrollbar -mx-3"
         >
           {children}
         </div>
@@ -140,33 +131,26 @@ interface Artist {
 function ArtistCard({ artist }: { artist: Artist }) {
   const navigate = useNavigate()
   const { t } = useLanguage()
-  const imgSrc = getSafeImgSrc(artist.image)
+  const imgSrc = resolveImage(artist.image)
 
   return (
     <div
       onClick={() => navigate(`/artist/${encodeURIComponent(artist.name)}`)}
-      className="w-36 sm:w-44 shrink-0 snap-start rounded-lg p-3 sm:p-4 cursor-pointer group"
+      className="w-36 sm:w-46 shrink-0 rounded-md p-3 cursor-pointer group card-hover"
     >
-      <div className="relative mx-auto w-full aspect-square rounded-full overflow-hidden shadow-lg mb-3 sm:mb-4">
+      <div className="relative mx-auto w-full aspect-square rounded-full overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] mb-2">
         <img
           src={imgSrc}
           alt={artist.name}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="w-full h-full object-cover"
           onError={(e) => {
             (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(artist.name)}&background=1db954&color=000&size=200&bold=true`
           }}
         />
-        <div className="absolute inset-0 rounded-full bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <div className="w-10 h-10 rounded-full bg-[#1db954] shadow-lg flex items-center justify-center translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="black">
-              <polygon points="5,3 19,12 5,21" />
-            </svg>
-          </div>
-        </div>
       </div>
 
-      <p className="text-sm font-semibold text-white truncate text-center">{artist.name}</p>
-      <p className="text-xs text-neutral-400 mt-0.5 text-center">{t('artistLabel2' as any)}</p>
+      <p className="text-base text-white truncate">{artist.name}</p>
+      <p className="text-sm text-[#b3b3b3]">{t('artistLabel2' as any)}</p>
     </div>
   )
 }
@@ -187,10 +171,19 @@ function Home() {
 
   const [shuffledSongs, setShuffledSongs] = useState<any[]>([])
   const [songsLoading, setSongsLoading] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [songsError, setSongsError] = useState<string | null>(null)
 
   const [recentItems, setRecentItems] = useState<RecentlyPlayedItem[]>([])
+  const [filter, setFilter] = useState<HomeFilter>('all')
+  const [hovered, setHovered] = useState<string | null>(null)
+
+  const shortcuts = [
+    ...recentItems,
+    ...albumsData
+      .filter((a) => !recentItems.some((r) => r.id === a.id))
+      .map((a) => ({ id: a.id, type: 'album', name: a.name, image: a.image, isLikedSongs: false })),
+  ].slice(0, 8)
+  // Фон угорі підхоплює колір обкладинки під курсором
+  const heroColor = useCoverColor(hovered ?? resolveImage(shortcuts.find((i) => i.image)?.image))
 
   // Исправлено: Вместо неопределенного apiFetch используем встроенный fetch
   const [recPlaylists, setRecPlaylists] = useState<any[]>([])
@@ -328,48 +321,58 @@ function Home() {
   }, [user?.id, token])
 
   return (
-    <div className="pt-2 sm:pt-4 flex flex-col gap-6 sm:gap-8">
+    <div
+      className="home-hero -m-3 sm:-m-5 p-3 sm:p-5 flex flex-col gap-6 sm:gap-8"
+      style={{ '--hero': heroColor } as React.CSSProperties}
+    >
 
-      {/* ── Недавно открытые ── */}
-      {recentItems.length > 0 && (
-        <section>
-          <h2 className="text-white font-bold text-xl mb-4">{t('recentlyPlayed' as any)}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {recentItems.map((item) => (
-              <Link
-                key={item.id}
-                to={item.type === 'playlist' ? `/playlist/${item.id}` : item.type === 'album' ? `/album/${item.id}` : `/artist/${encodeURIComponent(item.name)}`}
-                className="flex items-center gap-3 bg-[#ffffff14] hover:bg-[#ffffff26] rounded-md overflow-hidden transition-colors group cursor-pointer h-16"
-              >
-                {/* Обложка */}
-                {item.isLikedSongs ? (
-                  <div className="w-16 h-16 shrink-0 flex items-center justify-center"
-                    style={{ background: 'linear-gradient(135deg, #4b2f8a 0%, #1d89e4 100%)' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                    </svg>
-                  </div>
-                ) : item.image ? (
-                  <img src={getSafeImgSrc(item.image)} alt={item.name}
-                    className="w-16 h-16 object-cover shrink-0" />
-                ) : (
-                  <div className="w-16 h-16 shrink-0 bg-[#282828] flex items-center justify-center">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="#b3b3b3">
-                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                    </svg>
-                  </div>
-                )}
-                <span className="text-white text-sm font-semibold truncate pr-3 group-hover:text-white leading-tight">
-                  {item.name}
+      {/* ── Фільтри ── */}
+      <div className="flex gap-2">
+        {([
+          ['all', t('chipAll')],
+          ['playlists', t('sidebarTabPlaylists')],
+          ['tracks', t('chipTracks')],
+          ['artists', t('sidebarTabArtists')],
+        ] as [HomeFilter, string][]).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilter(key)}
+            aria-pressed={filter === key}
+            className={`h-8 px-3 rounded-full text-sm cursor-pointer transition-colors ${filter === key ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/15'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── Швидкий доступ: недавнє, а якщо його мало, то добірки ── */}
+      {filter === 'all' && shortcuts.length > 0 && (
+        <section aria-label={t('recentlyPlayed' as any)} className="grid grid-cols-2 2xl:grid-cols-4 gap-2" onMouseLeave={() => setHovered(null)}>
+          {shortcuts.map((item) => (
+            <Link
+              key={`${item.type}-${item.id}`}
+              to={item.type === 'playlist' ? `/playlist/${item.id}` : item.type === 'album' ? `/album/${item.id}` : `/artist/${encodeURIComponent(item.name)}`}
+              onMouseEnter={() => setHovered(resolveImage(item.image) || null)}
+              className="flex items-center bg-white/10 hover:bg-white/20 rounded overflow-hidden transition-colors h-12 sm:h-16"
+            >
+              {item.isLikedSongs ? (
+                <span className="h-full aspect-square shrink-0 flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #450af5, #c4efd9)' }}>
+                  <HeartIcon size={22} filled />
                 </span>
-              </Link>
-            ))}
-          </div>
+              ) : (
+                <img src={resolveImage(item.image) || COVER_FALLBACK} alt="" className="h-full aspect-square object-cover shrink-0" />
+              )}
+              <span className="text-white text-sm sm:text-base font-bold line-clamp-2 leading-tight px-3">
+                {item.isLikedSongs ? t('likedSongsTitle') : item.name}
+              </span>
+            </Link>
+          ))}
         </section>
       )}
 
       {/* Playlists for you — рекомендовані плейлисти + альбоми */}
-      <ScrollSection
+      {(filter === 'all' || filter === 'playlists') && <ScrollSection
         title={t('playlists' as any)}
         isEmpty={recPlaylists.length === 0 && albumsData.length === 0}
         emptyText={t('noAvailablePlaylists' as any)}
@@ -402,31 +405,30 @@ function Home() {
             desc={album.desc}
           />
         ))}
-      </ScrollSection>
+      </ScrollSection>}
 
       {/* Раздел треков */}
-      <ScrollSection
+      {(filter === 'all' || filter === 'tracks') && <ScrollSection
         title={t('popularTracks' as any)}
         isEmpty={shuffledSongs.length === 0}
         emptyText={t('noAvailableTracks' as any)}
         isLoading={songsLoading}
-        error={songsError}
       >
         {shuffledSongs.map((song, i) => (
           <Card
             key={`${song.id}-${i}`}
-            image={getSafeImgSrc(song.image)}
+            image={resolveImage(song.image)}
             name={song.name}
-            desc={song.desc}
+            desc={song.artist || song.desc}
             onClick={() => playWithId(song.id)}
             isActive={track && track.id === song.id && playStatus}
             songId={song.id}
           />
         ))}
-      </ScrollSection>
+      </ScrollSection>}
 
       {/* Раздел исполнителей */}
-      <ScrollSection
+      {(filter === 'all' || filter === 'artists') && <ScrollSection
         title={t('popularArtists' as any)}
         isEmpty={artists.length === 0}
         emptyText={t('noArtists' as any)}
@@ -437,7 +439,7 @@ function Home() {
         {artists.map((artist) => (
           <ArtistCard key={artist.name} artist={artist} />
         ))}
-      </ScrollSection>
+      </ScrollSection>}
 
     </div>
   )

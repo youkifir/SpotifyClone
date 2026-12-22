@@ -1,473 +1,236 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react'
-import { assets } from '../assets/assets'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { usePlayer } from '../context/usePlayer'
-import ArtistPopup from './ArtistProup'
+import { useLanguage } from '../context/LanguageContext'
 import { useLike } from '../hooks/Uselike'
+import { resolveImage } from '../utils/image'
+import ArtistPopup from './ArtistProup'
 import AddToPlaylistMenu from './AddToPlaylistMenu'
-import QueuePanel from './QueuePanel'
 import DevicesMenu from './DevicesMenu'
+import PlayButton from './PlayButton'
+import Slider from './Slider'
+import type { RightPanelView } from './RightPanel'
+import {
+  CloseIcon, DeviceIcon, FullscreenIcon, HeartIcon, MicIcon, MiniPlayerIcon, NextIcon,
+  NowPlayingIcon, PauseIcon, PlayIcon, PlusCircleIcon, PrevIcon, QueueIcon, RepeatIcon, ShuffleIcon, VolumeIcon,
+} from './icons'
+
+const MINI_W = 288
+const MINI_H = 400
 
 const formatTime = ({ minute, second }: { minute: number; second: number }) =>
   `${minute}:${second.toString().padStart(2, '0')}`
 
-export const Player: React.FC = () => {
-  const {
-    track,
-    _hasTrack,
-    playStatus,
-    currentTime,
-    totalTime,
-    progress,
-    volume,
-    shuffle,
-    loop,
-    setIsFullScreen,
-    play,
-    pause,
-    previous,
-    next,
-    seekTo,
-    changeVolume,
-    toggleShuffle,
-    toggleLoop,
-  } = usePlayer()
+interface PlayerProps {
+  panel: RightPanelView | null
+  onTogglePanel: (view: RightPanelView) => void
+}
 
+interface ControlProps {
+  label: string
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void
+  active?: boolean
+  children: React.ReactNode
+}
+
+// Кнопка-іконка: активний стан зелений із крапкою під іконкою
+const Control = ({ label, onClick, active, children }: ControlProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    aria-pressed={active}
+    title={label}
+    className={`relative w-8 h-8 shrink-0 flex items-center justify-center cursor-pointer transition hover:scale-105 active:scale-95 ${
+      active ? 'text-[#1ed760] hover:text-[#3be477]' : 'text-[#b3b3b3] hover:text-white'
+    }`}
+  >
+    {children}
+    {active && <span className="absolute bottom-0 w-1 h-1 rounded-full bg-current" />}
+  </button>
+)
+
+export const Player: React.FC<PlayerProps> = ({ panel, onTogglePanel }) => {
+  const {
+    track, _hasTrack, playStatus, currentTime, totalTime, progress, volume, shuffle, loop,
+    setIsFullScreen, play, pause, previous, next, seekTo, changeVolume, toggleShuffle, toggleLoop,
+    audioError, clearAudioError,
+  } = usePlayer()
+  const { t } = useLanguage()
   const { isLiked, toggleLike } = useLike()
 
-  const seekBgRef = useRef<HTMLDivElement>(null)
-  const volumeBgRef = useRef<HTMLDivElement>(null)
   const artistAnchorRef = useRef<HTMLSpanElement>(null)
   const [showArtistPopup, setShowArtistPopup] = useState(false)
-  const [likeAnimating, setLikeAnimating] = useState(false)
-  const [playlistMenuOpen, setPlaylistMenuOpen] = useState(false)
   const [playlistMenuAnchor, setPlaylistMenuAnchor] = useState<HTMLElement | null>(null)
-  const [isQueueOpen, setIsQueueOpen] = useState(false)
   const [isDevicesOpen, setIsDevicesOpen] = useState(false)
   const [isMiniPlayerOpen, setIsMiniPlayerOpen] = useState(false)
-  const [isMuted, setIsMuted] = useState(false)
   const prevVolumeRef = useRef(volume || 0.7)
+  const closePlaylistMenu = useCallback(() => setPlaylistMenuAnchor(null), [])
 
-  // Drag state for mini player
-  const [miniPos, setMiniPos] = useState({ x: window.innerWidth - 310, y: window.innerHeight - 420 })
-  const miniDragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null)
-
-  const onMiniMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault()
-    miniDragRef.current = { startX: e.clientX, startY: e.clientY, origX: miniPos.x, origY: miniPos.y }
-    const onMove = (ev: MouseEvent) => {
-      if (!miniDragRef.current) return
-      const dx = ev.clientX - miniDragRef.current.startX
-      const dy = ev.clientY - miniDragRef.current.startY
-      setMiniPos({
-        x: Math.max(0, Math.min(window.innerWidth - 288, miniDragRef.current.origX + dx)),
-        y: Math.max(0, Math.min(window.innerHeight - 380, miniDragRef.current.origY + dy)),
-      })
-    }
-    const onUp = () => {
-      miniDragRef.current = null
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-    }
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
-  }, [miniPos])
-
-  // Состояния для перетаскивания (громкость и таймлайн трека)
-  const [isDraggingVolume, setIsDraggingVolume] = useState(false)
-  const [isDraggingSeek, setIsDraggingSeek] = useState(false)
-
-  const closePlaylistMenu = useCallback(() => {
-    setPlaylistMenuOpen(false)
-    setPlaylistMenuAnchor(null)
-  }, [])
-
-  // Расчет прогресса трека по координате X
-  const updateSeekPosition = useCallback((clientX: number) => {
-    const el = seekBgRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const ratio = (clientX - rect.left) / rect.width
-    seekTo(Math.min(1, Math.max(0, ratio)))
-  }, [seekTo])
-
-  const handleSeekMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDraggingSeek(true)
-    updateSeekPosition(e.clientX)
+  // ── Міні-плеєр можна перетягувати за верхню смугу ──
+  const [miniPos, setMiniPos] = useState(() => ({
+    x: window.innerWidth - MINI_W - 16,
+    y: window.innerHeight - MINI_H - 96,
+  }))
+  const miniDrag = useRef<{ dx: number; dy: number } | null>(null)
+  const onMiniMove = (e: React.PointerEvent) => {
+    if (!miniDrag.current) return
+    setMiniPos({
+      x: Math.max(0, Math.min(window.innerWidth - MINI_W, e.clientX - miniDrag.current.dx)),
+      y: Math.max(0, Math.min(window.innerHeight - MINI_H, e.clientY - miniDrag.current.dy)),
+    })
   }
 
-  // Расчет громкости по координате X
-  const updateVolumePosition = useCallback((clientX: number) => {
-    const el = volumeBgRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const ratio = (clientX - rect.left) / rect.width
-    changeVolume(Math.min(1, Math.max(0, ratio)))
-  }, [changeVolume])
-
-  const handleVolumeMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDraggingVolume(true)
-    updateVolumePosition(e.clientX)
-  }
-
-  // Глобальные слушатели перемещения мыши для плавного Drag & Drop
+  // Повідомлення про помилку зникає саме
   useEffect(() => {
-    if (!isDraggingVolume && !isDraggingSeek) return
+    if (!audioError) return
+    const timer = setTimeout(clearAudioError, 5000)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioError])
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDraggingVolume) updateVolumePosition(e.clientX)
-      if (isDraggingSeek) updateSeekPosition(e.clientX)
-    }
-
-    const handleMouseUp = () => {
-      setIsDraggingVolume(false)
-      setIsDraggingSeek(false)
-    }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseup', handleMouseUp)
-    }
-  }, [isDraggingVolume, isDraggingSeek, updateVolumePosition, updateSeekPosition])
-
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!track) return
-    toggleLike(track.id)
-    setLikeAnimating(true)
-    setTimeout(() => setLikeAnimating(false), 400)
-  }
-
-  const stop = (e: React.MouseEvent) => e.stopPropagation()
-
-  const handleToggleMute = () => {
-    if (isMuted) {
-      changeVolume(prevVolumeRef.current)
-      setIsMuted(false)
-    } else {
-      prevVolumeRef.current = volume > 0 ? volume : 0.7
+  const toggleMute = () => {
+    if (volume > 0) {
+      prevVolumeRef.current = volume
       changeVolume(0)
-      setIsMuted(true)
+    } else {
+      changeVolume(prevVolumeRef.current)
     }
   }
 
-  // Якщо юзер рухає слайдер гучності — автоматично знімаємо mute
-  useEffect(() => {
-    if (volume > 0 && isMuted) setIsMuted(false)
-    if (volume === 0 && !isMuted) setIsMuted(true)
-  }, [volume])
-
-  // Закрити міні-плеєр при кліку поза ним
-  useEffect(() => {
-    if (!isMiniPlayerOpen) return
-    const handleClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (!target.closest('[data-miniplayer]')) setIsMiniPlayerOpen(false)
-    }
-    window.addEventListener('mousedown', handleClick)
-    return () => window.removeEventListener('mousedown', handleClick)
-  }, [isMiniPlayerOpen])
-
-  const trackImageUrl = track.image?.startsWith('http')
-    ? track.image
-    : `http://localhost:5000/${track.image}`
-
+  const togglePlay = () => (playStatus ? pause() : play())
+  const cover = resolveImage(track.image)
   const liked = isLiked(track.id)
+  const likeLabel = liked ? t('removeFromFavorites') : t('addToFavorites')
 
   return (
     <>
-      <div className='h-[12%] sm:h-[10%] min-h-16 lg:min-h-20 bg-black text-white flex flex-col justify-center select-none shrink-0 border-t border-neutral-900 lg:border-none px-2 lg:px-4'>
+      {audioError && (
+        <div role="alert" className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] bg-white text-black text-sm font-medium px-4 py-3 rounded-lg shadow-2xl">
+          {audioError}
+        </div>
+      )}
 
-        {/* ── МОБИЛЬНЫЙ МИНИ-ПЛЕЕР ── */}
-        <div className='flex lg:hidden flex-col w-full bg-[#181818] rounded-md overflow-hidden shadow-lg'>
-          {/* Полоса прогресса на мобилках тоже теперь реагирует на зажатие */}
-          <div
-            ref={seekBgRef}
-            onMouseDown={handleSeekMouseDown}
-            className='w-full bg-neutral-700 h-0.75 cursor-pointer relative'
-          >
-            <div className='h-full bg-white transition-[width]' style={{ width: `${progress * 100}%` }} />
+      {/* ── Мобільний плеєр ── */}
+      {_hasTrack && (
+        <div onClick={() => setIsFullScreen(true)} className="lg:hidden shrink-0 bg-[#282828] rounded-lg px-2 pt-2 cursor-pointer">
+          <div className="flex items-center gap-3">
+            <img className="w-10 h-10 rounded object-cover shrink-0" src={cover} alt="" />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-sm truncate">{track.name}</p>
+              <p className="text-xs text-[#b3b3b3] truncate">{track.artist || track.desc}</p>
+            </div>
+            <button type="button" aria-label={likeLabel} onClick={(e) => { e.stopPropagation(); toggleLike(track.id) }}
+              className={`w-10 h-10 flex items-center justify-center ${liked ? 'text-[#1ed760]' : 'text-white'}`}>
+              <HeartIcon size={20} filled={liked} />
+            </button>
+            <button type="button" aria-label={playStatus ? t('ctrlPause') : t('playAria')} onClick={(e) => { e.stopPropagation(); togglePlay() }}
+              className="w-10 h-10 flex items-center justify-center text-white">
+              {playStatus ? <PauseIcon size={24} /> : <PlayIcon size={24} />}
+            </button>
           </div>
-          
-          <div
-            onClick={() => setIsFullScreen(true)}
-            className='flex items-center justify-between gap-2 px-3 py-2.5 cursor-pointer active:bg-[#222] transition-colors'
-          >
-            <div className='flex items-center gap-3 min-w-0 flex-1'>
-              {_hasTrack && (
-                <img className='w-10 h-10 rounded object-cover shrink-0 shadow-md' src={trackImageUrl} alt={track.name} />
-              )}
-              <div className='min-w-0 flex-1'>
-                <p className='font-bold text-sm truncate text-white'>{_hasTrack ? track.name : ''}</p>
-                <p className='text-xs text-neutral-400 truncate mt-0.5'>
-                  {_hasTrack ? ((track as any).artist || track.desc?.slice(0, 30)) : ''}
-                </p>
+          <Slider value={progress} onChange={seekTo} label={t('ctrlSeek')} commitOnRelease />
+        </div>
+      )}
+
+      {/* ── Десктопний плеєр ── */}
+      <div className="hidden lg:grid grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,3fr)] items-center gap-4 h-[72px] px-2 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          {_hasTrack && (
+            <>
+              <img className="w-14 h-14 rounded object-cover shrink-0" src={cover} alt="" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate hover:underline cursor-pointer" onClick={() => setIsFullScreen(true)}>{track.name}</p>
+                {track.artist ? (
+                  <span ref={artistAnchorRef} onClick={() => setShowArtistPopup(true)}
+                    className="block text-xs text-[#b3b3b3] hover:text-white hover:underline cursor-pointer truncate mt-0.5">
+                    {track.artist}
+                  </span>
+                ) : (
+                  <p className="text-xs text-[#b3b3b3] truncate mt-0.5">{track.desc}</p>
+                )}
               </div>
-            </div>
-            
-            <div className='flex items-center gap-3 sm:gap-4 shrink-0'>
-              {_hasTrack && (
-                <>
-                  <button
-                    onClick={(e) => { stop(e); handleLike(e) }}
-                    className={`w-8 h-8 flex items-center justify-center transition ${likeAnimating ? 'scale-125' : ''}`}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill={liked ? '#1db954' : 'none'} stroke={liked ? '#1db954' : '#b3b3b3'} strokeWidth="2">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                    </svg>
-                  </button>
-                  {playStatus ? (
-                    <img onClick={(e) => { stop(e); pause() }} className='w-8 h-8 active:scale-90 transition shrink-0' src={assets.pause_icon} alt="Pause" />
-                  ) : (
-                    <img onClick={(e) => { stop(e); play() }} className='w-8 h-8 active:scale-90 transition shrink-0' src={assets.play_icon} alt="Play" />
-                  )}
-                </>
-              )}
-            </div>
+              <Control label={likeLabel} onClick={() => toggleLike(track.id)}>
+                <HeartIcon size={17} filled={liked} className={liked ? 'text-[#1ed760]' : ''} />
+              </Control>
+              <Control label={t('addToPlaylist')} onClick={(e) => setPlaylistMenuAnchor(e.currentTarget)}>
+                <PlusCircleIcon size={17} />
+              </Control>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-col items-center gap-1 w-full max-w-[722px] justify-self-center">
+          <div className="flex items-center gap-2">
+            <Control label={t('ctrlShuffle')} onClick={toggleShuffle} active={shuffle}><ShuffleIcon /></Control>
+            <Control label={t('ctrlPrev')} onClick={previous}><PrevIcon /></Control>
+            <PlayButton playing={playStatus} onClick={togglePlay} size={32} variant="white" disabled={!_hasTrack} className="mx-2" />
+            <Control label={t('ctrlNext')} onClick={next}><NextIcon /></Control>
+            <Control label={t('ctrlRepeat')} onClick={toggleLoop} active={loop}><RepeatIcon /></Control>
+          </div>
+          <div className="flex items-center gap-2 w-full text-xs text-[#b3b3b3] tabular-nums">
+            <span className="min-w-10 text-right">{formatTime(currentTime)}</span>
+            <Slider value={progress} onChange={seekTo} label={t('ctrlSeek')} commitOnRelease className="flex-1" />
+            <span className="min-w-10">{formatTime(totalTime)}</span>
           </div>
         </div>
 
-        {/* ── ДЕСКТОПНЫЙ ПЛЕЕР ── */}
-        <div className='hidden lg:flex justify-between items-center h-full gap-4'>
-
-          {/* Лево: инфо о треке */}
-          <div className='flex items-center gap-4 w-1/4 min-w-50 flex-nowrap'>
-            {_hasTrack && (
-              <div className={`relative shrink-0 ${playStatus ? 'glow-active' : ''} rounded`} style={{ transition: 'box-shadow 0.5s' }}>
-                <img className='w-14 h-14 rounded object-cover shadow-md' src={trackImageUrl} alt={track.name} style={{ transition: 'transform 0.3s', transform: playStatus ? 'scale(1)' : 'scale(0.97)' }} />
-              </div>
-            )}
-            <div className='min-w-0 flex-1'>
-              {_hasTrack && (
-                <>
-                  <p className='font-bold text-sm truncate text-white hover:underline cursor-pointer' onClick={() => setIsFullScreen(true)}>{track.name}</p>
-                  {(track as any).artist ? (
-                    <span
-                      ref={artistAnchorRef}
-                      onClick={(e) => { e.stopPropagation(); setShowArtistPopup(true) }}
-                      className='text-xs text-neutral-400 hover:text-white hover:underline cursor-pointer truncate block mt-0.5'
-                    >
-                      {(track as any).artist}
-                    </span>
-                  ) : (
-                    <p className='text-xs text-neutral-400 truncate mt-0.5'>{track.desc?.slice(0, 25)}</p>
-                  )}
-                </>
-              )}
-            </div>
-
-            {_hasTrack && (
-            <div className='flex items-center gap-2 shrink-0 ml-2'>
-              <button
-                onClick={handleLike}
-                className={`w-6 h-6 flex items-center justify-center transition-all relative ${likeAnimating ? 'like-pop like-ripple' : 'hover:scale-110'}`}
-                aria-label={liked ? 'Прибрати з улюблених' : 'Додати до улюблених'}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill={liked ? '#1db954' : 'none'} stroke={liked ? '#1db954' : '#b3b3b3'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'fill 0.2s, stroke 0.2s' }}>
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
-              </button>
-
-              <button
-                onClick={(e) => { e.stopPropagation(); setPlaylistMenuAnchor(e.currentTarget); setPlaylistMenuOpen(true) }}
-                className={`w-6 h-6 flex items-center justify-center transition-all hover:scale-110 ${playlistMenuOpen ? 'text-[#1db954]' : 'text-neutral-400 hover:text-white'}`}
-                title="Додати до плейліста"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-              </button>
-            </div>
-            )}
+        <div className="flex items-center justify-end min-w-0">
+          <Control label={t('nowPlaying')} onClick={() => onTogglePanel('now')} active={panel === 'now' && _hasTrack}><NowPlayingIcon /></Control>
+          <Control label={t('playerLyricsTitle')} onClick={() => setIsFullScreen(true)}><MicIcon /></Control>
+          <Control label={t('queue')} onClick={() => onTogglePanel('queue')} active={panel === 'queue'}><QueueIcon /></Control>
+          <div className="relative">
+            <Control label={t('connectDevice')} onClick={() => setIsDevicesOpen((o) => !o)} active={isDevicesOpen}><DeviceIcon /></Control>
+            <DevicesMenu isOpen={isDevicesOpen} onClose={() => setIsDevicesOpen(false)} />
           </div>
-
-          {/* Центр: управление и таймлайн */}
-          <div className='flex flex-col items-center gap-1.5 flex-1 max-w-2xl px-4'>
-            <div className='flex items-center gap-5'>
-              <img
-                onClick={toggleShuffle}
-                className={`w-4 cursor-pointer transition hover:scale-110 ${shuffle ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-                style={shuffle ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-                src={assets.shuffle_icon}
-                alt="Shuffle"
-              />
-              <img onClick={previous} className='w-4 cursor-pointer opacity-70 hover:opacity-100 hover:scale-110 transition' src={assets.prev_icon} alt="Previous" />
-              {playStatus ? (
-                <img onClick={pause} className='w-8 h-8 cursor-pointer hover:scale-105 transition' src={assets.pause_icon} alt="Pause" />
-              ) : (
-                <img onClick={play} className='w-8 h-8 cursor-pointer hover:scale-105 transition' src={assets.play_icon} alt="Play" />
-              )}
-              <img onClick={next} className='w-4 cursor-pointer opacity-70 hover:opacity-100 hover:scale-110 transition' src={assets.next_icon} alt="Next" />
-              <img
-                onClick={toggleLoop}
-                className={`w-4 cursor-pointer transition hover:scale-110 ${loop ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
-                style={loop ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-                src={assets.loop_icon}
-                alt="Loop"
-              />
-            </div>
-            
-            <div className='flex items-center gap-3 w-full text-[11px] text-neutral-400'>
-              <p className='w-8 text-right shrink-0'>{formatTime(currentTime)}</p>
-              
-              {/* Исправленный таймлайн с поддержкой зажатия мыши */}
-              <div 
-                ref={seekBgRef} 
-                onMouseDown={handleSeekMouseDown} 
-                className='flex-1 bg-neutral-800 h-1 rounded-full cursor-pointer group relative select-none'
-              >
-                <div className='h-1 rounded-full bg-white group-hover:bg-[#1db954] transition-colors relative' style={{ width: `${progress * 100}%` }}>
-                  <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white transition-opacity ${
-                    isDraggingSeek ? 'opacity-100 bg-[#1db954]' : 'opacity-0 group-hover:opacity-100'
-                  }`} />
-                </div>
-              </div>
-              
-              <p className='w-8 shrink-0'>{formatTime(totalTime)}</p>
-            </div>
-          </div>
-
-          {/* Право: громкость и кнопки дополнительных режимов */}
-          <div className='flex items-center gap-3 w-1/4 justify-end shrink-0 min-w-45'>
-            <img
-              onClick={() => setIsQueueOpen((o) => !o)}
-              className={`w-4 cursor-pointer transition hover:scale-110 ${isQueueOpen ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
-              style={isQueueOpen ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-              src={assets.plays_icon}
-              alt="Now playing"
-            />
-            <img onClick={() => setIsFullScreen(true)} className='w-4 cursor-pointer opacity-70 hover:opacity-100 hover:scale-110 transition' src={assets.mic_icon} alt="Lyrics" />
-            <img
-              onClick={() => setIsQueueOpen((o) => !o)}
-              className={`w-4 cursor-pointer transition hover:scale-110 ${isQueueOpen ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
-              style={isQueueOpen ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-              src={assets.queue_icon}
-              alt="Queue"
-            />
-            <div className='relative'>
-              <img
-                onClick={(e) => { e.stopPropagation(); setIsDevicesOpen((o) => !o) }}
-                className={`w-4 cursor-pointer transition hover:scale-110 ${isDevicesOpen ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
-                style={isDevicesOpen ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-                src={assets.speaker_icon}
-                alt="Connect to a device"
-              />
-              <DevicesMenu isOpen={isDevicesOpen} onClose={() => setIsDevicesOpen(false)} />
-            </div>
-            <button
-              onClick={handleToggleMute}
-              className="w-4 h-4 flex items-center justify-center opacity-70 hover:opacity-100 hover:scale-110 transition shrink-0"
-              aria-label={isMuted ? 'Увімкнути звук' : 'Вимкнути звук'}
-            >
-              {isMuted || volume === 0 ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-                </svg>
-              ) : volume < 0.5 ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                </svg>
-              )}
-            </button>
-            
-            <div ref={volumeBgRef} onMouseDown={handleVolumeMouseDown} className='w-20 bg-neutral-800 h-1 rounded-full cursor-pointer group relative flex items-center mr-1 select-none'>
-              <div className='h-1 rounded-full bg-white group-hover:bg-[#1db954] transition-colors relative flex items-center' style={{ width: `${volume * 100}%` }}>
-                <div className={`absolute right-0 w-2.5 h-2.5 rounded-full bg-white transition-opacity ${isDraggingVolume ? 'opacity-100 bg-[#1db954]' : 'opacity-0 group-hover:opacity-100'}`} style={{ transform: 'translateX(50%)' }} />
-              </div>
-            </div>
-            
-            <div className='relative' data-miniplayer>
-              <img
-                onClick={() => setIsMiniPlayerOpen(o => !o)}
-                className={`w-4 cursor-pointer transition hover:scale-110 ${isMiniPlayerOpen ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
-                style={isMiniPlayerOpen ? { filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)' } : undefined}
-                src={assets.mini_player_icon}
-                alt="Miniplayer"
-              />
-
-              {/* Міні-плеєр popup — draggable fixed */}
-              {isMiniPlayerOpen && track && (
-                <div
-                  data-miniplayer
-                  className='fixed w-72 bg-[#181818] border border-neutral-800 rounded-xl shadow-2xl overflow-hidden z-9999 animate-fadeIn select-none'
-                  style={{ left: miniPos.x, top: miniPos.y }}
-                >
-                  {/* Drag handle */}
-                  <div
-                    onMouseDown={onMiniMouseDown}
-                    className='flex items-center justify-between px-3 py-2 bg-[#111] cursor-grab active:cursor-grabbing'
-                  >
-                    <span className='text-[10px] text-neutral-500 font-medium tracking-wide uppercase'>Міні-плеєр</span>
-                    <button
-                      onClick={() => setIsMiniPlayerOpen(false)}
-                      className='text-neutral-500 hover:text-white text-xs leading-none transition'
-                    >✕</button>
-                  </div>
-
-                  {/* Обкладинка */}
-                  <div className='relative w-full aspect-square'>
-                    <img src={trackImageUrl} alt={track.name} className='w-full h-full object-cover' />
-                    <div className='absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent' />
-                    <div className='absolute bottom-3 left-3 right-3'>
-                      <p className='font-bold text-sm text-white truncate'>{track.name}</p>
-                      <p className='text-xs text-neutral-400 truncate mt-0.5'>
-                        {(track as any).artist || track.desc?.slice(0, 30)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Прогрес-бар */}
-                  <div className='w-full h-0.5 bg-neutral-700'>
-                    <div className='h-full bg-[#1db954] transition-all' style={{ width: `${progress * 100}%` }} />
-                  </div>
-
-                  {/* Контролс */}
-                  <div className='flex items-center justify-between px-4 py-3'>
-                    <span className='text-[10px] text-neutral-500'>{formatTime(currentTime)}</span>
-                    <div className='flex items-center gap-5'>
-                      <img onClick={previous} className='w-4 cursor-pointer opacity-70 hover:opacity-100 transition' src={assets.prev_icon} alt="Prev" />
-                      {playStatus
-                        ? <img onClick={pause} className='w-8 h-8 cursor-pointer hover:scale-105 transition' src={assets.pause_icon} alt="Pause" />
-                        : <img onClick={play} className='w-8 h-8 cursor-pointer hover:scale-105 transition' src={assets.play_icon} alt="Play" />
-                      }
-                      <img onClick={next} className='w-4 cursor-pointer opacity-70 hover:opacity-100 transition' src={assets.next_icon} alt="Next" />
-                    </div>
-                    <span className='text-[10px] text-neutral-500'>{formatTime(totalTime)}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            <img onClick={() => setIsFullScreen(true)} className='w-4 cursor-pointer opacity-70 hover:opacity-100 hover:scale-110 transition' src={assets.zoom_icon} alt="Fullscreen" />
-          </div>
+          <Control label={t('ctrlVolume')} onClick={toggleMute}><VolumeIcon level={volume} /></Control>
+          <Slider value={volume} onChange={changeVolume} label={t('ctrlVolume')} className="w-24 shrink mr-1" />
+          <Control label={t('ctrlMini')} onClick={() => setIsMiniPlayerOpen((o) => !o)} active={isMiniPlayerOpen}><MiniPlayerIcon /></Control>
+          <Control label={t('ctrlFullscreen')} onClick={() => setIsFullScreen(true)}><FullscreenIcon /></Control>
         </div>
       </div>
 
-      {showArtistPopup && (track as any).artist && (
-        <ArtistPopup
-          artistName={(track as any).artist}
-          anchorEl={artistAnchorRef.current}
-          onClose={() => setShowArtistPopup(false)}
-        />
+      {/* ── Міні-плеєр ── */}
+      {isMiniPlayerOpen && _hasTrack && createPortal(
+        <div className="fixed bg-[#121212] text-white rounded-xl shadow-2xl ring-1 ring-white/10 overflow-hidden z-[9999] select-none"
+          style={{ left: miniPos.x, top: miniPos.y, width: MINI_W }}>
+          <div
+            onPointerDown={(e) => {
+              if ((e.target as HTMLElement).closest('button')) return
+              e.currentTarget.setPointerCapture(e.pointerId)
+              miniDrag.current = { dx: e.clientX - miniPos.x, dy: e.clientY - miniPos.y }
+            }}
+            onPointerMove={onMiniMove}
+            onPointerUp={() => { miniDrag.current = null }}
+            className="flex items-center justify-between pl-3 pr-1 py-1 cursor-grab active:cursor-grabbing touch-none"
+          >
+            <span className="text-xs text-[#b3b3b3]">{t('ctrlMini')}</span>
+            <Control label={t('closePanel')} onClick={() => setIsMiniPlayerOpen(false)}><CloseIcon size={14} /></Control>
+          </div>
+          <img src={cover} alt="" className="w-full aspect-square object-cover" />
+          <div className="px-3 pt-3 pb-2">
+            <p className="font-bold text-sm truncate">{track.name}</p>
+            <p className="text-xs text-[#b3b3b3] truncate">
+              {track.artist ? <Link to={`/artist/${encodeURIComponent(track.artist)}`} className="hover:underline">{track.artist}</Link> : track.desc}
+            </p>
+            <Slider value={progress} onChange={seekTo} label={t('ctrlSeek')} commitOnRelease className="mt-1" />
+            <div className="flex items-center justify-center gap-3">
+              <Control label={t('ctrlPrev')} onClick={previous}><PrevIcon /></Control>
+              <PlayButton playing={playStatus} onClick={togglePlay} size={36} variant="white" />
+              <Control label={t('ctrlNext')} onClick={next}><NextIcon /></Control>
+            </div>
+          </div>
+        </div>,
+        document.body,
       )}
 
-      {playlistMenuOpen && (
-        <AddToPlaylistMenu
-          songId={track.id}
-          anchorEl={playlistMenuAnchor}
-          onClose={closePlaylistMenu}
-        />
+      {showArtistPopup && track.artist && (
+        <ArtistPopup artistName={track.artist} anchorEl={artistAnchorRef.current} onClose={() => setShowArtistPopup(false)} />
       )}
-
-      <QueuePanel isOpen={isQueueOpen} onClose={() => setIsQueueOpen(false)} />
+      {playlistMenuAnchor && (
+        <AddToPlaylistMenu songId={track.id} anchorEl={playlistMenuAnchor} onClose={closePlaylistMenu} />
+      )}
     </>
   )
 }

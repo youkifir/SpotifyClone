@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
-import { assets } from '../assets/assets'
+import { ClockIcon, PauseIcon, PlayIcon } from './icons'
+import { useLanguage } from '../context/LanguageContext'
 import { usePlayer } from '../context/usePlayer'
 import ArtistPopup from './ArtistProup'
 import { useLike } from '../hooks/Uselike'
@@ -16,6 +17,7 @@ interface Song {
   desc: string
   duration: string
   artist?: string
+  genre?: string
 }
 
 interface SongListProps {
@@ -25,6 +27,7 @@ interface SongListProps {
 function SongList({ songs }: SongListProps) {
   const { track, playStatus, playWithId } = usePlayer()
   const { isLiked, toggleLike } = useLike()
+  const { t } = useLanguage()
   const [popupArtist, setPopupArtist] = useState<string | null>(null)
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
   const [animatingId, setAnimatingId] = useState<string | number | null>(null)
@@ -77,13 +80,13 @@ function SongList({ songs }: SongListProps) {
   return (
     <div>
       {/* Заголовок таблиці — додаємо колонку для кнопок дій */}
-      <div className="grid grid-cols-[16px_4fr_2fr_auto_auto_minmax(56px,1fr)] gap-2 sm:gap-4 px-2 sm:px-4 py-2 text-neutral-400 text-sm border-b border-[#2a2a2a]">
+      <div className="grid grid-cols-[16px_minmax(0,1fr)_20px_20px_40px] sm:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_20px_20px_56px] gap-2 sm:gap-4 px-2 sm:px-4 py-2 text-neutral-400 text-sm border-b border-[#2a2a2a]">
         <span>#</span>
-        <span>Назва</span>
-        <span className="hidden sm:block">Опис / Автор</span>
+        <span>{t('playlistColName' as any)}</span>
+        <span className="hidden sm:block">{t('browseGenre')}</span>
         <span></span>
         <span></span>
-        <img src={assets.clock_icon} alt="Тривалість" className="w-4 h-4 justify-self-end" />
+        <ClockIcon size={16} className="justify-self-end" />
       </div>
 
       <div className="mt-2">
@@ -97,8 +100,8 @@ function SongList({ songs }: SongListProps) {
             <div
               key={song.id}
               onClick={() => playWithId(song.id)}
-              className={`grid grid-cols-[16px_4fr_2fr_auto_auto_minmax(56px,1fr)] gap-2 sm:gap-4 px-2 sm:px-4 py-2 rounded-md hover:bg-[#2a2a2a] cursor-pointer group ${
-                isActive ? 'text-[#1db954]' : 'text-neutral-300'
+              className={`grid grid-cols-[16px_minmax(0,1fr)_20px_20px_40px] sm:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_20px_20px_56px] gap-2 sm:gap-4 px-2 sm:px-4 py-2 rounded-md hover:bg-white/10 cursor-pointer group ${
+                isActive ? 'text-[#1ed760]' : 'text-neutral-300'
               }`}
             >
               {/* Номер / Equalizer / Play */}
@@ -111,24 +114,22 @@ function SongList({ songs }: SongListProps) {
                 ) : (
                   <span className="group-hover:hidden text-neutral-400">{index + 1}</span>
                 )}
-                <img
-                  src={isActivePlaying ? assets.pause_icon : assets.play_icon}
-                  alt=""
-                  className={`w-3 h-3 absolute inset-0 m-auto ${isActivePlaying ? 'hidden group-hover:block' : 'hidden group-hover:block'}`}
-                />
+                <span className="hidden group-hover:block text-white">
+                  {isActivePlaying ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
+                </span>
               </span>
 
               {/* Фото + Назва + Артист */}
               <div className="flex items-center gap-3 min-w-0">
                 <img src={getImageUrl(song.image)} alt={song.name} className="w-10 h-10 rounded object-cover shrink-0" />
                 <div className="min-w-0">
-                  <span className={`text-sm truncate block ${isActive ? 'text-[#1db954]' : 'text-white'}`}>{song.name}</span>
+                  <span className={`text-base truncate block ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>{song.name}</span>
                   {song.artist && (
                     <span
                       onMouseEnter={(e) => { e.stopPropagation(); handleArtistMouseEnter(e, song.artist!) }}
                       onMouseLeave={handleArtistMouseLeave}
                       onClick={(e) => e.stopPropagation()}
-                      className="text-xs text-neutral-400 hover:text-white hover:underline cursor-pointer truncate block transition-colors"
+                      className="text-sm text-[#b3b3b3] hover:text-white hover:underline cursor-pointer truncate block transition-colors"
                     >
                       {song.artist}
                     </span>
@@ -136,21 +137,8 @@ function SongList({ songs }: SongListProps) {
                 </div>
               </div>
 
-              {/* Опис (десктоп) */}
-              <div className="hidden sm:flex items-center min-w-0">
-                {song.artist ? (
-                  <span
-                    onMouseEnter={(e) => { e.stopPropagation(); handleArtistMouseEnter(e, song.artist!) }}
-                    onMouseLeave={handleArtistMouseLeave}
-                    onClick={(e) => e.stopPropagation()}
-                    className="text-sm text-neutral-400 hover:text-white hover:underline cursor-pointer truncate transition-colors"
-                  >
-                    {song.artist}
-                  </span>
-                ) : (
-                  <span className="text-sm truncate">{song.desc}</span>
-                )}
-              </div>
+              {/* Жанр (десктоп) */}
+              <span className="hidden sm:block self-center text-sm text-[#b3b3b3] truncate">{song.genre || song.desc}</span>
 
               {/* Кнопка лайку ♥ */}
               <button
@@ -164,8 +152,8 @@ function SongList({ songs }: SongListProps) {
               >
                 <svg
                   width="16" height="16" viewBox="0 0 24 24"
-                  fill={liked ? '#1db954' : 'none'}
-                  stroke={liked ? '#1db954' : 'currentColor'}
+                  fill={liked ? '#1ed760' : 'none'}
+                  stroke={liked ? '#1ed760' : 'currentColor'}
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                   className="transition-all duration-200"
                 >

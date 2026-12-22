@@ -27,7 +27,7 @@ interface Song {
   duration: string
   genre: string
   album: string | null
-  source: 'local' | 'itunes'
+  source: 'local' | 'audius' | 'itunes'
 }
 
 type Tab = 'albums' | 'songs' | 'users' | 'musicians'
@@ -85,7 +85,7 @@ function Toast({ msg, ok }: { msg: string; ok: boolean }) {
   return (
     <div
       className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-sm font-semibold shadow-2xl
-        ${ok ? 'bg-[#1db954] text-black' : 'bg-red-500 text-white'}`}
+        ${ok ? 'bg-[#1ed760] text-black' : 'bg-red-500 text-white'}`}
     >
       {msg}
     </div>
@@ -216,7 +216,7 @@ function AlbumModal({
                 type="file"
                 accept="image/*"
                 onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-                className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1db954]/20 file:text-[#1db954] hover:file:bg-[#1db954]/30"
+                className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1ed760]/20 file:text-[#1ed760] hover:file:bg-[#1ed760]/30"
               />
               <p className="text-neutral-500 text-xs">URL:</p>
               <input
@@ -267,7 +267,7 @@ function AlbumModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 rounded-full text-sm font-bold bg-[#1db954] hover:bg-[#1ed760] text-black transition disabled:opacity-50"
+              className="px-5 py-2 rounded-full text-sm font-bold bg-[#1ed760] hover:bg-[#3be477] text-black transition disabled:opacity-50"
             >
               {loading ? t('adminSavingDots' as any) : t('adminSaveBtn' as any)}
             </button>
@@ -278,9 +278,9 @@ function AlbumModal({
   )
 }
 
-// ─── iTunes Track Type ────────────────────────────────────────────────────────
+// ─── Audius Track Type ────────────────────────────────────────────────────────
 
-interface ItunesTrack {
+interface AudiusTrack {
   name: string
   artist: string
   image: string
@@ -288,7 +288,7 @@ interface ItunesTrack {
   duration: string
   desc: string
   genre: string
-  source: 'itunes'
+  source: 'audius'
   externalId: string
   alreadyAdded: boolean
 }
@@ -310,7 +310,7 @@ function SongModal({
   onClose: () => void
   onSaved: (msg: string) => void
 }) {
-  const [source, setSource] = useState<'local' | 'itunes'>(initial?.source ?? 'local')
+  const [source, setSource] = useState<'local' | 'audius' | 'itunes'>(initial?.source ?? 'local')
   const { t } = useLanguage()
 
   return (
@@ -329,18 +329,18 @@ function SongModal({
               <button
                 onClick={() => setSource('local')}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
-                  source === 'local' ? 'bg-[#1db954] text-black' : 'text-neutral-400 hover:text-white'
+                  source === 'local' ? 'bg-[#1ed760] text-black' : 'text-neutral-400 hover:text-white'
                 }`}
               >
                 📁 Local
               </button>
               <button
-                onClick={() => setSource('itunes')}
+                onClick={() => setSource('audius')}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${
-                  source === 'itunes' ? 'bg-purple-500 text-white' : 'text-neutral-400 hover:text-white'
+                  source === 'audius' ? 'bg-purple-500 text-white' : 'text-neutral-400 hover:text-white'
                 }`}
               >
-                🎵 iTunes
+                🎵 Audius
               </button>
             </div>
           </div>
@@ -357,7 +357,7 @@ function SongModal({
               onSaved={onSaved}
             />
           ) : (
-            <ItunesSongSearch
+            <AudiusSongSearch
               token={token}
               albums={albums}
               onClose={onClose}
@@ -486,7 +486,7 @@ function LocalSongForm({
               type="file"
               accept="image/*"
               onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1db954]/20 file:text-[#1db954] hover:file:bg-[#1db954]/30"
+              className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1ed760]/20 file:text-[#1ed760] hover:file:bg-[#1ed760]/30"
             />
             <input
               value={form.image}
@@ -504,7 +504,7 @@ function LocalSongForm({
               type="file"
               accept="audio/*"
               onChange={handleAudioChange}
-              className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1db954]/20 file:text-[#1db954] hover:file:bg-[#1db954]/30"
+              className="admin-input text-sm file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#1ed760]/20 file:text-[#1ed760] hover:file:bg-[#1ed760]/30"
             />
             <input
               value={form.file}
@@ -540,7 +540,7 @@ function LocalSongForm({
 
         <div className="flex gap-3 justify-end mt-2 items-center">
           {loading && uploadProgress && (
-            <span className="text-[#1db954] text-xs animate-pulse">{uploadProgress}</span>
+            <span className="text-[#1ed760] text-xs animate-pulse">{uploadProgress}</span>
           )}
           <button
             type="button"
@@ -552,7 +552,7 @@ function LocalSongForm({
           <button
             type="submit"
             disabled={loading || (!form.file && !audioFile)}
-            className="px-5 py-2 rounded-full text-sm font-bold bg-[#1db954] hover:bg-[#1ed760] text-black transition disabled:opacity-50"
+            className="px-5 py-2 rounded-full text-sm font-bold bg-[#1ed760] hover:bg-[#3be477] text-black transition disabled:opacity-50"
           >
             {loading ? t('adminSavingDots' as any) : t('adminSaveBtn' as any)}
           </button>
@@ -562,9 +562,9 @@ function LocalSongForm({
   )
 }
 
-// ─── iTunes Song Search ───────────────────────────────────────────────────────
+// ─── Audius Song Search ───────────────────────────────────────────────────────
 
-function ItunesSongSearch({
+function AudiusSongSearch({
   token,
   albums,
   onSaved,
@@ -575,10 +575,10 @@ function ItunesSongSearch({
   onSaved: (msg: string) => void
 }) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<ItunesTrack[]>([])
+  const [results, setResults] = useState<AudiusTrack[]>([])
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState('')
-  const [selected, setSelected] = useState<ItunesTrack | null>(null)
+  const [selected, setSelected] = useState<AudiusTrack | null>(null)
   const [albumId, setAlbumId] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -594,7 +594,7 @@ function ItunesSongSearch({
     setResults([])
     setSelected(null)
     try {
-      const res = await fetch(`${API}/api/songs/itunes-preview?q=${encodeURIComponent(q)}`, {
+      const res = await fetch(`${API}/api/songs/external-search?q=${encodeURIComponent(q)}`, {
         headers: { Authorization: `Bearer ${token ?? ''}` },
       })
       const data = await res.json()
@@ -621,7 +621,7 @@ function ItunesSongSearch({
         duration: selected.duration,
         desc: selected.desc,
         genre: selected.genre,
-        source: 'itunes',
+        source: 'audius',
         externalId: selected.externalId,
         album: albumId || null,
       }
@@ -645,7 +645,7 @@ function ItunesSongSearch({
     }
   }
 
-  const isAdded = (track: ItunesTrack) => track.alreadyAdded || justAdded.has(track.externalId)
+  const isAdded = (track: AudiusTrack) => track.alreadyAdded || justAdded.has(track.externalId)
 
   return (
     <div className="flex flex-col gap-4">
@@ -653,7 +653,7 @@ function ItunesSongSearch({
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder={t('adminItunesSearchPlaceholder' as any)}
+          placeholder={t('adminAudiusSearchPlaceholder' as any)}
           className="admin-input flex-1"
           autoFocus
         />
@@ -662,7 +662,7 @@ function ItunesSongSearch({
           disabled={searching || !query.trim()}
           className="px-4 py-2 rounded-full text-sm font-bold bg-purple-500 hover:bg-purple-400 text-white transition disabled:opacity-40"
         >
-          {searching ? '...' : t('itunesSearch' as any)}
+          {searching ? '...' : t('audiusSearch' as any)}
         </button>
       </form>
 
@@ -740,7 +740,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
   return (
     <div>
       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-        {label}{required && <span className="text-[#1db954] ml-0.5">*</span>}
+        {label}{required && <span className="text-[#1ed760] ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -901,12 +901,12 @@ export default function AdminPanel() {
       {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954] mb-1">{t('adminPanelTitle' as any)}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760] mb-1">{t('adminPanelTitle' as any)}</p>
           <h1 className="text-2xl sm:text-3xl font-black text-white">{t('adminContentManagement' as any)}</h1>
         </div>
-        <div className="flex items-center gap-2 bg-[#1db954]/10 border border-[#1db954]/30 rounded-full px-3 py-1.5 self-start sm:self-auto shrink-0">
-          <span className="w-2 h-2 rounded-full bg-[#1db954] animate-pulse shrink-0" />
-          <span className="text-[#1db954] text-xs font-semibold">{user.username}</span>
+        <div className="flex items-center gap-2 bg-[#1ed760]/10 border border-[#1ed760]/30 rounded-full px-3 py-1.5 self-start sm:self-auto shrink-0">
+          <span className="w-2 h-2 rounded-full bg-[#1ed760] animate-pulse shrink-0" />
+          <span className="text-[#1ed760] text-xs font-semibold">{user.username}</span>
         </div>
       </div>
 
@@ -917,7 +917,7 @@ export default function AdminPanel() {
           { label: t('adminAlbumsCount' as any), value: albums.length, color: 'text-white' },
           { label: t('adminSongsCount' as any), value: songs.length, color: 'text-white' },
           { label: t('adminGenresCount' as any), value: [...new Set(songs.map((s) => s.genre).filter(Boolean))].length, color: 'text-white' },
-          { label: t('adminItunesCount' as any), value: songs.filter((s) => s.source === 'itunes').length, color: 'text-purple-400' },
+          { label: t('adminAudiusCount' as any), value: songs.filter((s) => s.source !== 'local').length, color: 'text-purple-400' },
         ].map((stat) => (
           <div key={stat.label} className="bg-[#181818] rounded-xl p-4">
             <p className={`text-2xl font-black ${stat.color}`}>{stat.value}</p>
@@ -948,7 +948,7 @@ export default function AdminPanel() {
         {tab === 'albums' && (
           <button
             onClick={() => setAlbumModal({ mode: 'create' })}
-            className="px-4 py-2 bg-[#1db954] hover:bg-[#1ed760] text-black font-bold text-xs rounded-full transition flex items-center justify-center gap-1.5 w-full sm:w-auto"
+            className="px-4 py-2 bg-[#1ed760] hover:bg-[#3be477] text-black font-bold text-xs rounded-full transition flex items-center justify-center gap-1.5 w-full sm:w-auto"
           >
             {t('adminAddAlbum' as any)}
           </button>
@@ -956,7 +956,7 @@ export default function AdminPanel() {
         {tab === 'songs' && (
           <button
             onClick={() => setSongModal({ mode: 'create' })}
-            className="px-4 py-2 bg-[#1db954] hover:bg-[#1ed760] text-black font-bold text-xs rounded-full transition flex items-center justify-center gap-1.5 w-full sm:w-auto"
+            className="px-4 py-2 bg-[#1ed760] hover:bg-[#3be477] text-black font-bold text-xs rounded-full transition flex items-center justify-center gap-1.5 w-full sm:w-auto"
           >
             {t('adminAddSong' as any)}
           </button>
@@ -965,7 +965,7 @@ export default function AdminPanel() {
 
       {/* ── Content ── */}
       {loadingData ? (
-        <div className="flex items-center justify-center py-20 text-[#1db954] animate-pulse font-semibold">
+        <div className="flex items-center justify-center py-20 text-[#1ed760] animate-pulse font-semibold">
           {t('loading' as any)}...
         </div>
       ) : (
@@ -1001,7 +1001,7 @@ export default function AdminPanel() {
                             <div className="flex justify-end gap-2.5">
                               <button
                                 onClick={() => setAlbumModal({ mode: 'edit', item: album })}
-                                className="text-xs font-bold text-[#1db954] hover:underline"
+                                className="text-xs font-bold text-[#1ed760] hover:underline"
                               >
                                 {t('adminEditBtn' as any)}
                               </button>
@@ -1057,7 +1057,7 @@ export default function AdminPanel() {
                             <div className="flex justify-end gap-2.5">
                               <button
                                 onClick={() => setSongModal({ mode: 'edit', item: song })}
-                                className="text-xs font-bold text-[#1db954] hover:underline"
+                                className="text-xs font-bold text-[#1ed760] hover:underline"
                               >
                                 {t('adminEditBtn' as any)}
                               </button>
@@ -1093,7 +1093,7 @@ export default function AdminPanel() {
                   <tbody className="divide-y divide-neutral-900">
                     {usersLoading ? (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-[#1db954] font-semibold bg-[#121212]">
+                        <td colSpan={4} className="px-5 py-8 text-center text-[#1ed760] font-semibold bg-[#121212]">
                           {t('loading' as any)}...
                         </td>
                       </tr>
@@ -1112,7 +1112,7 @@ export default function AdminPanel() {
                             <span
                               className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider
                                 ${u.role === 'admin' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : ''}
-                                ${u.role === 'musician' ? 'bg-[#1db954]/10 text-[#1db954] border border-[#1db954]/20' : ''}
+                                ${u.role === 'musician' ? 'bg-[#1ed760]/10 text-[#1ed760] border border-[#1ed760]/20' : ''}
                                 ${u.role === 'user' ? 'bg-neutral-800 text-neutral-400' : ''}
                               `}
                             >
@@ -1153,7 +1153,7 @@ export default function AdminPanel() {
                   <tbody className="divide-y divide-neutral-900">
                     {requestsLoading ? (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-[#1db954] font-semibold bg-[#121212]">
+                        <td colSpan={4} className="px-5 py-8 text-center text-[#1ed760] font-semibold bg-[#121212]">
                           {t('loading' as any)}...
                         </td>
                       </tr>
@@ -1176,7 +1176,7 @@ export default function AdminPanel() {
                               <button
                                 disabled={!!processingId}
                                 onClick={() => handleMusicianRequest(req._id, 'approve')}
-                                className="text-xs font-bold text-[#1db954] hover:underline disabled:opacity-50"
+                                className="text-xs font-bold text-[#1ed760] hover:underline disabled:opacity-50"
                               >
                                 {processingId === req._id ? '...' : t('adminApproveBtn' as any)}
                               </button>

@@ -19,6 +19,8 @@ export interface Song {
   lyrics?: string
   artist?: string
   album?: string | null
+  genre?: string
+  source?: string
 }
 
 interface TimeParts {
@@ -76,23 +78,21 @@ const toParts = (seconds: number): TimeParts => {
 
 const API_BASE = 'http://localhost:5000'
 
-// Завантажує аудіо через захищений проксі і повертає Blob URL
-// щоб оригінальна iTunes/локальна URL ніколи не потрапляла в браузер
-async function fetchSecureAudio(songId: string | number, token: string): Promise<string> {
-  const res = await fetch(`${API_BASE}/api/audio/stream/${songId}`, {
+// Отримує тимчасове посилання на потік. Браузер сам довантажує трек частинами,
+// тому довгі треки стартують одразу, а перемотка не чекає на весь файл.
+async function getStreamUrl(songId: string | number, token: string): Promise<string> {
+  const res = await apiFetch(`${API_BASE}/api/audio/ticket/${songId}`, {
+    method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   })
-  if (!res.ok) throw new Error('Не вдалося завантажити аудіо')
-  const blob = await res.blob()
-  return URL.createObjectURL(blob)
+  const { data } = await res.json()
+  return `${API_BASE}${data.url}`
 }
 
 export const PlayerContextProvider = ({ children }: { children: ReactNode }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   // true тільки якщо юзер сам натиснув play/трек — не при першому завантаженні
   const shouldAutoPlay = useRef(false)
-  // Зберігаємо поточний Blob URL щоб звільняти пам'ять
-  const currentBlobUrl = useRef<string | null>(null)
   // Трекер прослуховувань: щоб рахувати тільки після 10 секунд реального прослуховування
   const playCountedRef = useRef<Set<string | number>>(new Set())
   const playSecondsRef = useRef(0)
@@ -183,21 +183,13 @@ export const PlayerContextProvider = ({ children }: { children: ReactNode }) => 
     const loadAudio = async () => {
       setAudioError(null)
       try {
-        if (currentBlobUrl.current) {
-          URL.revokeObjectURL(currentBlobUrl.current)
-          currentBlobUrl.current = null
-        }
+        // Зупиняємо попередній трек, поки готується новий
+        audio.pause()
 
-        // Always load via secure proxy - direct URL never reaches the browser
-        const blobUrl = await fetchSecureAudio(song.id, token)
+        const streamUrl = await getStreamUrl(song.id, token)
+        if (cancelled) return
 
-        if (cancelled) {
-          URL.revokeObjectURL(blobUrl)
-          return
-        }
-
-        currentBlobUrl.current = blobUrl
-        audio.src = blobUrl
+        audio.src = streamUrl
         audio.load()
         audio.volume = volume
 
@@ -278,14 +270,22 @@ export const PlayerContextProvider = ({ children }: { children: ReactNode }) => 
 
     audio.addEventListener('timeupdate', handleTimeUpdate)
     audio.addEventListener('loadedmetadata', handleLoadedMetadata)
+    const handleError = () => {
+      if (!audio.getAttribute('src')) return
+      setAudioError('Не вдалося відтворити цей трек.')
+      setPlayStatus(false)
+    }
+
     audio.addEventListener('ended', handleEnded)
+    audio.addEventListener('error', handleError)
     return () => {
       audio.removeEventListener('timeupdate', handleTimeUpdate)
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
       audio.removeEventListener('ended', handleEnded)
+      audio.removeEventListener('error', handleError)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackId, loop, shuffle, songsData])
+  }, [trackId, loop, shuffle, songsData, queue])
 
   const play = () => {
     const audio = audioRef.current

@@ -255,14 +255,14 @@ export default function ProfilePage() {
     <div className="pt-2 sm:pt-4 flex flex-col gap-6 max-w-2xl mx-auto">
 
       {/* Шапка */}
-      <div className="flex items-center gap-5 p-6 bg-linear-to-br from-[#1db954]/20 to-[#121212] rounded-xl border border-[#1db954]/10">
+      <div className="flex items-center gap-5 p-6 bg-linear-to-br from-[#1ed760]/20 to-[#121212] rounded-xl border border-[#1ed760]/10">
         {/* Аватар */}
         <div className="relative shrink-0 group">
           <div className="w-20 h-20 rounded-full overflow-hidden shadow-lg">
             {avatarPreview ? (
               <img src={avatarPreview} alt="Аватар" className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full bg-[#1db954] flex items-center justify-center text-black font-black text-3xl">
+              <div className="w-full h-full bg-[#1ed760] flex items-center justify-center text-black font-black text-3xl">
                 {avatarLetter}
               </div>
             )}
@@ -289,13 +289,13 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954] mb-1">{t('profileLabel')}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760] mb-1">{t('profileLabel')}</p>
           <h1 className="text-2xl sm:text-3xl font-black text-white">{user?.username}</h1>
           <p className="text-neutral-400 text-sm mt-0.5">{user?.email}</p>
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
               user?.role === 'admin'
-                ? 'bg-[#1db954]/20 text-[#1db954] border border-[#1db954]/30'
+                ? 'bg-[#1ed760]/20 text-[#1ed760] border border-[#1ed760]/30'
                 : user?.role === 'musician'
                 ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                 : 'bg-[#282828] text-neutral-400'
@@ -314,7 +314,7 @@ export default function ProfilePage() {
               <button
                 onClick={handleSaveAvatar}
                 disabled={loadingAvatar}
-                className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#1db954] text-black hover:bg-[#1ed760] transition disabled:opacity-50"
+                className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#1ed760] text-black hover:bg-[#3be477] transition disabled:opacity-50"
               >
                 {loadingAvatar ? t('savingAvatar') : t('saveAvatar')}
               </button>
@@ -339,7 +339,7 @@ export default function ProfilePage() {
             </button>
           )}
           {errorAvatar && <p className="text-red-400 text-xs mt-2">{errorAvatar}</p>}
-          {successAvatar && <p className="text-[#1db954] text-xs mt-2">{successAvatar}</p>}
+          {successAvatar && <p className="text-[#1ed760] text-xs mt-2">{successAvatar}</p>}
         </div>
       </div>
 
@@ -347,18 +347,18 @@ export default function ProfilePage() {
       <div className="bg-[#181818] rounded-xl p-6">
         <h2 className="text-white font-bold text-base mb-5">{t('personalInfo')}</h2>
         {errorInfo && <div className="bg-red-500/20 border border-red-500 text-red-400 p-3 rounded-lg mb-4 text-sm">{errorInfo}</div>}
-        {successInfo && <div className="bg-[#1db954]/20 border border-[#1db954]/40 text-[#1db954] p-3 rounded-lg mb-4 text-sm">{successInfo}</div>}
+        {successInfo && <div className="bg-[#1ed760]/20 border border-[#1ed760]/40 text-[#1ed760] p-3 rounded-lg mb-4 text-sm">{successInfo}</div>}
         <form onSubmit={handleSaveInfo} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">{t('usernameLabel')}</label>
             <input type="text" value={username} onChange={(e) => setUsername(e.target.value)}
-              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1db954] transition-colors"
+              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1ed760] transition-colors"
               placeholder={t('usernamePlaceholder')} />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Email</label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1db954] transition-colors"
+              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1ed760] transition-colors"
               placeholder="name@domain.com" />
           </div>
           <div>
@@ -378,25 +378,25 @@ export default function ProfilePage() {
       <div className="bg-[#181818] rounded-xl p-6">
         <h2 className="text-white font-bold text-base mb-5">{t('changePassword')}</h2>
         {errorPass && <div className="bg-red-500/20 border border-red-500 text-red-400 p-3 rounded-lg mb-4 text-sm">{errorPass}</div>}
-        {successPass && <div className="bg-[#1db954]/20 border border-[#1db954]/40 text-[#1db954] p-3 rounded-lg mb-4 text-sm">{successPass}</div>}
+        {successPass && <div className="bg-[#1ed760]/20 border border-[#1ed760]/40 text-[#1ed760] p-3 rounded-lg mb-4 text-sm">{successPass}</div>}
         <form onSubmit={handleSavePassword} className="flex flex-col gap-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">{t('currentPassword')}</label>
             <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required
-              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1db954] transition-colors"
+              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1ed760] transition-colors"
               placeholder="••••••••" />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">{t('newPassword')}</label>
             <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={6}
-              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1db954] transition-colors"
+              className="w-full bg-[#242424] border border-[#3a3a3a] rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#1ed760] transition-colors"
               placeholder={t('newPasswordPlaceholder')} />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">{t('confirmPassword')}</label>
             <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required
               className={`w-full bg-[#242424] border rounded-lg px-3 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none transition-colors ${
-                confirmPassword && newPassword !== confirmPassword ? 'border-red-500' : 'border-[#3a3a3a] focus:border-[#1db954]'
+                confirmPassword && newPassword !== confirmPassword ? 'border-red-500' : 'border-[#3a3a3a] focus:border-[#1ed760]'
               }`}
               placeholder={t('confirmPasswordPlaceholder')} />
             {confirmPassword && newPassword !== confirmPassword && (
@@ -422,7 +422,7 @@ export default function ProfilePage() {
               { label: t('historyUniqueArtists'),value: historyStats.uniqueArtists },
             ].map(({ label, value }) => (
               <div key={label} className="bg-[#242424] rounded-xl p-4 text-center">
-                <p className="text-[#1db954] font-black text-2xl">{value}</p>
+                <p className="text-[#1ed760] font-black text-2xl">{value}</p>
                 <p className="text-neutral-400 text-xs mt-1 leading-tight">{label}</p>
               </div>
             ))}
@@ -448,7 +448,7 @@ export default function ProfilePage() {
                         <p className="text-white text-xs font-semibold truncate">{song.name}</p>
                         <p className="text-neutral-400 text-[11px] truncate">{song.artist}</p>
                       </div>
-                      <span className="text-[#1db954] text-xs shrink-0">{count}×</span>
+                      <span className="text-[#1ed760] text-xs shrink-0">{count}×</span>
                     </div>
                   ))}
                 </div>
@@ -461,11 +461,11 @@ export default function ProfilePage() {
                   {historyStats.topArtists.map(({ name, count }: { name: string; count: number }, i: number) => (
                     <div key={name} className="flex items-center gap-2">
                       <span className="text-neutral-500 text-xs w-4 shrink-0">{i + 1}</span>
-                      <div className="w-8 h-8 rounded-full bg-[#1db954]/20 flex items-center justify-center shrink-0">
-                        <span className="text-[#1db954] text-xs font-bold">{name.charAt(0).toUpperCase()}</span>
+                      <div className="w-8 h-8 rounded-full bg-[#1ed760]/20 flex items-center justify-center shrink-0">
+                        <span className="text-[#1ed760] text-xs font-bold">{name.charAt(0).toUpperCase()}</span>
                       </div>
                       <p className="text-white text-xs font-semibold truncate flex-1 min-w-0">{name}</p>
-                      <span className="text-[#1db954] text-xs shrink-0">{count} {t('historyTimes')}</span>
+                      <span className="text-[#1ed760] text-xs shrink-0">{count} {t('historyTimes')}</span>
                     </div>
                   ))}
                 </div>

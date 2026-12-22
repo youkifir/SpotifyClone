@@ -165,7 +165,7 @@ export default function SearchBar({ onClose, isMobileMode = false }: SearchBarPr
   return (
     <div ref={containerRef} className={`relative flex-1 min-w-0 ${isMobileMode ? 'h-full flex flex-col' : ''}`}>
       {/* Поле ввода */}
-      <div className={`flex items-center gap-2 bg-[#1f1f1f] h-11 rounded-full px-4 border transition shrink-0 ${isOpen && !isMobileMode ? 'border-white' : 'border-transparent'
+      <div className={`flex items-center gap-2 bg-[#1f1f1f] h-12 rounded-full px-4 border transition shrink-0 ${isOpen && !isMobileMode ? 'border-white' : 'border-transparent'
         } hover:bg-[#2a2a2a] focus-within:border-white`}>
 
         <button
@@ -195,7 +195,7 @@ export default function SearchBar({ onClose, isMobileMode = false }: SearchBarPr
           onFocus={() => results.length > 0 && setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={t('searchPlaceholder')}
-          className="flex-1 bg-transparent text-sm text-white placeholder-[#b3b3b3] outline-none min-w-0 h-full"
+          className="flex-1 bg-transparent text-sm text-white placeholder-[#b3b3b3] outline-none min-w-0 h-full text-base"
         />
 
         {query && (
@@ -248,7 +248,7 @@ export default function SearchBar({ onClose, isMobileMode = false }: SearchBarPr
                     <li
                       key={song.id}
                       onClick={() => handlePlay(song)}
-                      className={`flex items-center gap-3 px-3 py-3 sm:py-2.5 cursor-pointer group transition-colors ${isActive ? 'bg-[#1db954]/10' : 'hover:bg-[#333333] active:bg-[#3e3e3e]'
+                      className={`flex items-center gap-3 px-3 py-3 sm:py-2.5 cursor-pointer group transition-colors ${isActive ? 'bg-[#1ed760]/10' : 'hover:bg-[#333333] active:bg-[#3e3e3e]'
                         }`}
                     >
                       {/* Обложка */}
@@ -280,7 +280,7 @@ export default function SearchBar({ onClose, isMobileMode = false }: SearchBarPr
 
                       {/* Текст */}
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold sm:font-medium truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+                        <p className={`text-sm font-semibold sm:font-medium truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
                           {song.name}
                         </p>
                         <p className="text-xs text-neutral-400 truncate">
@@ -307,8 +307,8 @@ export default function SearchBar({ onClose, isMobileMode = false }: SearchBarPr
                       >
                         <svg
                           width="16" height="16" viewBox="0 0 24 24"
-                          fill={liked ? '#1db954' : 'none'}
-                          stroke={liked ? '#1db954' : '#b3b3b3'}
+                          fill={liked ? '#1ed760' : 'none'}
+                          stroke={liked ? '#1ed760' : '#b3b3b3'}
                           strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
                           className="transition-all duration-200"
                         >

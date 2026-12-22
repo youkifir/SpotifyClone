@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { PlayIcon } from './icons'
 
 const API = 'http://localhost:5000'
 
@@ -116,7 +117,7 @@ function CollageCard({ to, id, type, fallbackImage, songs, name, desc }: Collage
         <img
           src={src}
           alt={name}
-          className="w-full aspect-square object-cover rounded-md shadow-lg transition-transform duration-300 group-hover:scale-105"
+          className="w-full aspect-square object-cover rounded-md shadow-lg"
           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
         />
       )
@@ -127,7 +128,7 @@ function CollageCard({ to, id, type, fallbackImage, songs, name, desc }: Collage
     while (grid.length < 4) grid.push(grid[grid.length - 1]) // дублюємо якщо менше 4
 
     return (
-      <div className="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 gap-px shadow-lg transition-transform duration-300 group-hover:scale-105" style={{ background: '#121212' }}>
+      <div className="w-full aspect-square rounded-md overflow-hidden grid grid-cols-2 shadow-lg" style={{ background: '#121212' }}>
         {grid.slice(0, 4).map((src, i) => (
           <img
             key={i}
@@ -144,19 +145,17 @@ function CollageCard({ to, id, type, fallbackImage, songs, name, desc }: Collage
   return (
     <div
       onClick={() => navigate(to)}
-      className="w-36 sm:w-45 shrink-0 snap-start bg-[#181818] rounded-lg p-3 sm:p-4 cursor-pointer group relative card-hover ripple-btn"
+      className="w-36 sm:w-46 shrink-0 snap-start rounded-md p-3 cursor-pointer group relative card-hover"
     >
       <div className="relative overflow-hidden rounded-md">
         {renderCover()}
         {/* Play button overlay */}
-        <div className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1db954] shadow-lg flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition hover:scale-105">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="black">
-            <polygon points="5,3 19,12 5,21" />
-          </svg>
+        <div className="absolute bottom-2 right-2 w-12 h-12 rounded-full bg-[#1ed760] shadow-[0_8px_8px_rgba(0,0,0,0.3)] flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition hover:scale-105">
+          <PlayIcon size={22} className="text-black" />
         </div>
       </div>
-      <p className="text-sm font-semibold mt-3 truncate text-white">{name}</p>
-      <p className="text-neutral-400 text-xs mt-1 line-clamp-2">{desc}</p>
+      <p className="text-base mt-2 truncate text-white">{name}</p>
+      <p className="text-[#b3b3b3] text-sm mt-0.5 line-clamp-2">{desc}</p>
     </div>
   )
 }

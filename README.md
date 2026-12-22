@@ -28,119 +28,52 @@ SpotifyClone/
 
 ---
 
-## ⚙️ Вимоги
-
-| Інструмент | Версія |
-|---|---|
-| Node.js | 18+ |
-| npm | 9+ |
-| MongoDB | Atlas (хмара) або локальний 6+ |
-
----
-
 ## 🚀 Запуск
 
-### 1. Клонування репозиторію
+Потрібен лише [Node.js](https://nodejs.org) 20.19 або новіший. MongoDB встановлювати не треба.
 
-```bash
-git clone <url-репозиторію>
-cd SpotifyClone
-```
+**Windows:** двічі клікни `start.bat`.
+**macOS / Linux:** `npm run start:all`
 
----
+Скрипт сам створює `backend/.env`, ставить пакети, запускає локальну базу, наповнює її музикою, піднімає бекенд і фронтенд та відкриває сайт. Перший запуск довший, бо завантажується MongoDB. Зупинити все: `Ctrl+C`.
 
-### 2. База даних (MongoDB Atlas)
-
-Проєкт використовує **MongoDB Atlas** — хмарну базу даних. Локальне встановлення MongoDB не потрібне.
-
-1. Зареєструйтесь на [mongodb.com/atlas](https://www.mongodb.com/atlas)
-2. Створіть безкоштовний кластер (M0 Free Tier)
-3. У розділі **Database Access** створіть користувача з паролем
-4. У розділі **Network Access** додайте `0.0.0.0/0` (дозволити всі IP) або свій IP
-5. Скопіюйте рядок підключення (`Connection String`) — він знадобиться в наступному кроці
-
-> **Є готовий кластер?** — просто використайте наявний `MONGO_URI` у файлі `.env` бекенду.
-
----
-
-### 3. Налаштування бекенду
-
-```bash
-cd backend
-npm install
-```
-
-Створіть файл `.env` у папці `backend/`:
-
-```env
-MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/<dbname>?retryWrites=true&w=majority
-JWT_SECRET=mySuperSecretKey2024
-PORT=5000
-ADMIN_EMAIL=admin@spotifyclone.com
-ADMIN_PASSWORD=admin12345
-ADMIN_USERNAME=admin
-```
-
-> Замініть `<user>`, `<password>`, `<cluster>`, `<dbname>` на власні значення з MongoDB Atlas.
-
-#### Запуск бекенду
-
-```bash
-# Режим розробки (автоперезапуск при змінах)
-npm run dev
-
-# Продакшн-режим
-npm start
-```
-
-Бекенд запуститься на `http://localhost:5000`
-
-#### Наповнення бази тестовими даними (необов'язково)
-
-```bash
-# Додати пісні та альбоми
-npm run seed
-
-# Створити адміністратора (якщо не створено автоматично)
-npm run seed:admin
-```
-
----
-
-### 4. Налаштування фронтенду
-
-Відкрийте **новий термінал** (бекенд має продовжувати працювати):
-
-```bash
-# З кореневої папки SpotifyClone/
-npm install
-```
-
-#### Запуск фронтенду
-
-```bash
-npm run dev
-```
-
-Фронтенд запуститься на `http://localhost:5173`
-
----
-
-## 🌐 Доступ до застосунку
-
-| Сервіс | URL |
+| Сервіс | Адреса |
 |---|---|
-| Фронтенд | http://localhost:5173 |
-| Бекенд API | http://localhost:5000 |
-| Реєстрація | http://localhost:5173/register |
-| Вхід | http://localhost:5173/login |
+| Сайт | http://localhost:5173 |
+| API | http://localhost:5000 |
+| База даних | mongodb://127.0.0.1:27017/spotifyclone |
 
-### Дані адміністратора (за замовчуванням)
+Адміністратор за замовчуванням: `admin@spotifyclone.com` / `admin12345`
 
+---
+
+## 🗄 База даних
+
+База працює на цьому комп'ютері, її файли лежать у `backend/.mongo-data` і зберігаються між запусками.
+
+**Переглянути дані:** відкрий [MongoDB Compass](https://www.mongodb.com/products/tools/compass) або розширення *MongoDB for VS Code* і підключись до `mongodb://127.0.0.1:27017`. База називається `spotifyclone`.
+
+**Перенести дані з Atlas:** додай у `backend/.env` рядок `ATLAS_URI=mongodb+srv://...` і, поки проєкт запущений, виконай у папці `backend`:
+
+```bash
+npm run db:import
 ```
-Email:    admin@spotifyclone.com
-Password: admin12345
-```
+
+Atlas при цьому лише читається, а локальні колекції замінюються його даними.
+
+| Команда (у папці `backend`) | Що робить |
+|---|---|
+| `npm run db` | Лише локальна база |
+| `npm run dev` | Бекенд з автоперезапуском |
+| `npm run seed` | Додати свіжі треки |
+| `npm run seed:admin` | Створити адміністратора |
+| `npm run db:import` | Скопіювати базу з Atlas |
+
+---
+
+## 🎵 Музика
+
+Повні треки надходять з [Audius](https://audius.co), відкритого каталогу незалежних виконавців (ключ не потрібен). Власні mp3 можна завантажити в «Моїй студії» або в адмін-панелі, вони теж грають повністю.
 
 ---
 
@@ -165,7 +98,7 @@ npm run build
 
 **Бекенд**
 - Node.js + Express 5
-- MongoDB + Mongoose
+- MongoDB (локальна) + Mongoose
 - JWT-аутентифікація
 - Multer (завантаження файлів)
 
@@ -173,92 +106,7 @@ npm run build
 
 ## ❗ Типові проблеми
 
-**Бекенд не підключається до MongoDB**
-- Перевірте правильність `MONGO_URI` у файлі `backend/.env`
-- Переконайтесь, що ваш IP додано до білого списку в MongoDB Atlas (Network Access)
-
-**Фронтенд не бачить API**
-- Переконайтесь, що бекенд запущено на порту `5000`
-- Перевірте, що в `backend/server.js` CORS дозволяє `http://localhost:5173`
-
-**Помилка `nodemon: command not found`**
-- Виконайте `npm install` у папці `backend/` — nodemon встановлюється як devDependency
-<<<<<<< HEAD
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-=======
-# SpotifyClone
->>>>>>> 192eb4952d3e57093b2f37659745090f41db569c
+- **Порт 5173 або 5000 зайнятий:** закрий попередній запуск проєкту.
+- **Порт 27017 зайнятий:** на комп'ютері вже працює MongoDB, проєкт підключиться до неї.
+- **Немає музики:** при першому запуску не було інтернету. Виконай `npm run seed` у папці `backend`.
+- **Немає входу через Google/Facebook:** додай `VITE_GOOGLE_CLIENT_ID` і `VITE_FACEBOOK_CLIENT_ID` у `.env` в корені проєкту.

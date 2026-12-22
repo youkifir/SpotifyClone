@@ -1,25 +1,20 @@
-// Bulk import songs into the database using the iTunes API.
+// Bulk import songs into the database from Audius (full tracks).
 // Run: node data/bulkImport.js
 // (run this command from the backend folder)
 
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Song = require('../models/Song');
-const { searchItunes } = require('../utils/itunes');
+const { searchAudius } = require('../utils/audius');
 
 // Add song titles or artist names here to preload them into the database.
 // You can use a song title only, or "song title artist" for more accurate results.
 const queries = [
-  'Blinding Lights The Weeknd',
-  'Shape of You Ed Sheeran',
-  'Believer Imagine Dragons',
-  'Bad Guy Billie Eilish',
-  'Levitating Dua Lipa',
-  'Stay Kid Laroi',
-  'Sunflower Post Malone',
-  'Someone Like You Adele',
-  'Uptown Funk Bruno Mars',
-  'Rolling in the Deep Adele',
+  'lofi study',
+  'deep house',
+  'indie pop',
+  'synthwave',
+  'drum and bass',
   // Add as many queries as needed below.
 ];
 
@@ -35,7 +30,7 @@ const runBulkImport = async () => {
     for (const query of queries) {
       try {
         // Use only the first and most relevant result for each query.
-        const results = await searchItunes(query, 1);
+        const results = await searchAudius(query, 1);
 
         if (results.length === 0) {
           console.log(`⚠️ No results found for: "${query}"`);
@@ -57,7 +52,7 @@ const runBulkImport = async () => {
         console.error(`❌ Error while processing "${query}":`, err.message);
       }
 
-      // Add a short delay to avoid sending requests to the iTunes API too quickly.
+      // Add a short delay to avoid sending requests to the Audius API too quickly.
       await sleep(300);
     }
 

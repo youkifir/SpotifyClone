@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import SongList from '../components/SongList'
-import { assets } from '../assets/assets'
+import PlayButton from '../components/PlayButton'
+import { ChevronLeftIcon } from '../components/icons'
+import { useCoverColor } from '../hooks/useCoverColor'
+import { resolveImage } from '../utils/image'
 import { usePlayer } from '../context/usePlayer'
 import { useAuth } from '../context/AuthContext'
 
@@ -141,10 +144,12 @@ function AlbumPage() {
     }
   }
 
+  const coverColor = useCoverColor(resolveImage(album?.image))
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <div className="w-10 h-10 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-2 border-[#1ed760] border-t-transparent rounded-full animate-spin" />
         <p className="text-neutral-400 text-sm">Завантаження альбому...</p>
       </div>
     )
@@ -161,45 +166,31 @@ function AlbumPage() {
     )
   }
 
-  const albumImageUrl = album.image?.startsWith('http')
-    ? album.image
-    : `http://localhost:5000/${album.image}`
-
-  const bgColor = album.bgColor || '#535353'
+  const albumImageUrl = resolveImage(album.image)
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col min-h-full" style={{ '--hero': coverColor } as React.CSSProperties}>
       {/* ── Hero шапка ── */}
-      <div
-        className="relative flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 p-4 sm:p-8 rounded-lg overflow-hidden"
-        style={{ background: `linear-gradient(160deg, ${bgColor}cc 0%, #121212 100%)` }}
-      >
-        {/* ← Back button top-left */}
+      <div className="page-hero relative -mx-3 sm:-mx-5 -mt-3 sm:-mt-5 flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 p-4 sm:p-6 pt-16 sm:pt-20">
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 z-20 flex items-center gap-1.5 text-sm text-white/70 hover:text-white bg-black/30 hover:bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full transition"
+          aria-label="Назад"
+          className="absolute top-4 left-4 sm:left-6 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center cursor-pointer transition"
         >
-          ← Назад
+          <ChevronLeftIcon size={18} />
         </button>
-
-        {/* Розмитий фон */}
-        <div
-          className="absolute inset-0 opacity-15 blur-2xl scale-110 bg-cover bg-center"
-          style={{ backgroundImage: `url(${albumImageUrl})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/50 to-transparent" />
 
         {/* Обкладинка */}
         <img
           src={albumImageUrl}
           alt={album.name}
-          className="relative z-10 w-40 h-40 sm:w-52 sm:h-52 object-cover shadow-2xl rounded-md shrink-0"
+          className="relative z-10 w-40 h-40 sm:w-56 sm:h-56 object-cover shadow-[0_4px_60px_rgba(0,0,0,0.5)] rounded shrink-0"
         />
 
         {/* Метадані */}
         <div className="relative z-10 flex flex-col gap-1 text-center sm:text-left min-w-0 pb-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-neutral-300">Альбом</span>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-black text-white leading-none mt-1 mb-2">
+          <span className="text-sm font-medium">Альбом</span>
+          <h1 className="text-3xl sm:text-5xl 2xl:text-7xl font-extrabold tracking-tight text-white leading-tight mt-1 mb-2 [overflow-wrap:anywhere]">
             {album.name}
           </h1>
 
@@ -208,7 +199,7 @@ function AlbumPage() {
             <p className="text-neutral-300 text-sm mb-1 line-clamp-2">{album.desc}</p>
           )}
 
-          <div className="flex flex-wrap items-center gap-1 text-sm text-neutral-400 justify-center sm:justify-start">
+          <div className="flex flex-wrap items-center gap-1 text-sm text-white/80 justify-center sm:justify-start">
             {uniqueArtists.length > 0 && (
               <>
                 <span className="font-semibold text-white">{uniqueArtists.slice(0, 3).join(', ')}</span>
@@ -227,19 +218,8 @@ function AlbumPage() {
       </div>
 
       {/* ── Кнопки керування ── */}
-      <div className="flex items-center gap-5 px-4 py-5">
-        <button
-          onClick={handlePlayAlbum}
-          disabled={albumSongs.length === 0}
-          className="w-14 h-14 rounded-full bg-[#1db954] hover:bg-[#1ed760] hover:scale-105 transition flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label={isAnyActive && playStatus ? 'Пауза' : 'Відтворити альбом'}
-        >
-          <img
-            src={isAnyActive && playStatus ? assets.pause_icon : assets.play_icon}
-            alt=""
-            className="w-6 h-6"
-          />
-        </button>
+      <div className="page-actions -mx-3 sm:-mx-5 flex items-center gap-5 px-4 sm:px-6 py-6">
+        <PlayButton playing={isAnyActive && playStatus} onClick={handlePlayAlbum} size={56} disabled={albumSongs.length === 0} />
 
       </div>
 

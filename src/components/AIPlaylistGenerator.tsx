@@ -149,13 +149,13 @@ export default function AIPlaylistGenerator() {
   return (
     <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] p-5 sm:p-6 border border-white/5">
       {/* Декоративні кола */}
-      <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-[#1db954]/10 blur-2xl pointer-events-none" />
+      <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-[#1ed760]/10 blur-2xl pointer-events-none" />
       <div className="absolute -bottom-6 -left-6 w-32 h-32 rounded-full bg-purple-500/10 blur-2xl pointer-events-none" />
 
       <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-4">
 
         {/* Іконка AI */}
-        <div className="shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1db954] to-[#158a3e] flex items-center justify-center shadow-lg shadow-[#1db954]/20">
+        <div className="shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1ed760] to-[#158a3e] flex items-center justify-center shadow-lg shadow-[#1ed760]/20">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
             <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5L12 2z" fill="white"/>
             <circle cx="5" cy="5" r="1.5" fill="white" opacity="0.6"/>
@@ -173,18 +173,18 @@ export default function AIPlaylistGenerator() {
             {status === 'loading' && (
               <span className="flex items-center gap-2">
                 <span className="inline-flex gap-1">
-                  <span className="w-1.5 h-1.5 bg-[#1db954] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-1.5 h-1.5 bg-[#1db954] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-1.5 h-1.5 bg-[#1db954] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="w-1.5 h-1.5 bg-[#1ed760] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-1.5 h-1.5 bg-[#1ed760] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-1.5 h-1.5 bg-[#1ed760] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </span>
                 {statusText}
               </span>
             )}
             {status === 'error' && <span className="text-red-400">{statusText}</span>}
             {status === 'success' && result && !createdId && (
-              <span className="text-[#1db954]">✓ Готово — «{result.name}»</span>
+              <span className="text-[#1ed760]">✓ Готово — «{result.name}»</span>
             )}
-            {createdId && <span className="text-[#1db954]">✓ Плейлист створено!</span>}
+            {createdId && <span className="text-[#1ed760]">✓ Плейлист створено!</span>}
           </p>
         </div>
 
@@ -193,14 +193,14 @@ export default function AIPlaylistGenerator() {
           {status === 'idle' && (
             <button
               onClick={generate}
-              className="ripple-btn bg-[#1db954] hover:bg-[#1ed760] text-black text-sm font-bold px-5 py-2 rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-[#1db954]/20"
+              className="ripple-btn bg-[#1ed760] hover:bg-[#3be477] text-black text-sm font-bold px-5 py-2 rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-[#1ed760]/20"
             >
               Згенерувати
             </button>
           )}
 
           {status === 'loading' && (
-            <button disabled className="bg-[#1db954]/40 text-black text-sm font-bold px-5 py-2 rounded-full cursor-not-allowed">
+            <button disabled className="bg-[#1ed760]/40 text-black text-sm font-bold px-5 py-2 rounded-full cursor-not-allowed">
               Зачекай...
             </button>
           )}
@@ -228,7 +228,7 @@ export default function AIPlaylistGenerator() {
               </button>
               <button
                 onClick={createPlaylist}
-                className="ripple-btn bg-[#1db954] hover:bg-[#1ed760] text-black text-sm font-bold px-5 py-2 rounded-full transition-all hover:scale-105 active:scale-95"
+                className="ripple-btn bg-[#1ed760] hover:bg-[#3be477] text-black text-sm font-bold px-5 py-2 rounded-full transition-all hover:scale-105 active:scale-95"
               >
                 Зберегти
               </button>

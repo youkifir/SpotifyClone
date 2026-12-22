@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
 import { useParams, useNavigate, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { usePlayer } from '../context/usePlayer'
-import { assets } from '../assets/assets'
+import PlayButton from '../components/PlayButton'
+import { ClockIcon, HeartIcon, PauseIcon, PlayIcon } from '../components/icons'
+import { useCoverColor } from '../hooks/useCoverColor'
+import { COVER_FALLBACK } from '../utils/image'
 import EditPlaylistModal from '../components/EditPlaylistModal'
 import AddSongsModal, { type ApiSong } from '../components/AddSongsModal'
 import { durationToSeconds } from '../utils/parseDuration'
@@ -16,6 +19,7 @@ import { onPlaylistSongAdded } from '../components/AddToPlaylistMenu'
 
 interface PlaylistDetail extends Omit<Playlist, 'songs'> {
   songs: ApiSong[]
+  isLikedSongs?: boolean
 }
 
 type SortKey = 'dateAdded' | 'name' | 'artist' | 'album' | 'duration'
@@ -330,6 +334,10 @@ function PlaylistPage() {
     }
   }
 
+  // Без власної обкладинки беремо обкладинку першого треку
+  const coverUrl = resolveUrl(playlist?.image || playlist?.songs[0]?.image || '')
+  const coverColor = useCoverColor(coverUrl)
+
   if (wasDeleted) return <Navigate to="/" replace />
   if (loading) return <LoadingScreen message={t('loadingPlaylist' as any)} />
   if (offline) return <ErrorScreen message={t('offlineError' as any)} onRetry={() => fetchPlaylist()} />
@@ -340,20 +348,22 @@ function PlaylistPage() {
   const isPlaylistPlaying = playStatus && visibleSongs.some((s) => s._id === track?.id)
 
   return (
-    <div className="pt-2 sm:pt-4">
+    <div style={{ '--hero': playlist.isLikedSongs ? '#5038a0' : coverColor } as React.CSSProperties}>
       {/* Шапка плейлиста */}
-      <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 p-4 sm:p-6 rounded-lg bg-gradient-to-b from-[#535353] to-[#121212]">
+      <div className="page-hero -mx-3 sm:-mx-5 -mt-3 sm:-mt-5 flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 p-4 sm:p-6 pt-12 sm:pt-20">
         <button
           onClick={() => !previewData && canEdit && setIsEditOpen(true)}
           disabled={!canEdit}
-          className={`w-36 h-36 sm:w-48 sm:h-48 shrink-0 rounded shadow-2xl overflow-hidden relative ${previewData || !canEdit ? 'cursor-default' : 'group'}`}
+          className={`w-40 h-40 sm:w-56 sm:h-56 shrink-0 rounded shadow-[0_4px_60px_rgba(0,0,0,0.5)] overflow-hidden relative ${previewData || !canEdit ? 'cursor-default' : 'group'}`}
           title={previewData || !canEdit ? '' : t('playlistEditTitle' as any)}
         >
-          <img
-            src={playlist.image ? resolveUrl(playlist.image) : assets.stack_icon}
-            alt={playlist.name}
-            className="w-full h-full object-cover"
-          />
+          {playlist.isLikedSongs ? (
+            <span className="w-full h-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #450af5, #c4efd9)' }}>
+              <HeartIcon size={88} filled />
+            </span>
+          ) : (
+            <img src={coverUrl || COVER_FALLBACK} alt="" className="w-full h-full object-cover" />
+          )}
           {!previewData && canEdit && (
             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-sm font-semibold">
               {t('playlistEditHover' as any)}
@@ -361,24 +371,15 @@ function PlaylistPage() {
           )}
         </button>
         <div className="text-center sm:text-left min-w-0">
-          <p className="text-xs font-semibold uppercase text-neutral-200">{t('playlistLabel2')}</p>
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-black text-white my-2 truncate">{playlist.name}</h1>
-          <p className="text-neutral-300 text-sm">{playlist.songs.length} {playlist.songs.length === 1 ? t('playlistTrackCount1' as any) : t('playlistTracksCount' as any)}</p>
+          <p className="text-sm font-medium">{t('playlistLabel2')}</p>
+          <h1 className="text-3xl sm:text-5xl 2xl:text-7xl font-extrabold tracking-tight text-white leading-tight my-2 line-clamp-2 [overflow-wrap:anywhere]">{playlist.isLikedSongs ? t('likedSongsTitle') : playlist.name}</h1>
+          <p className="text-white/80 text-sm">{playlist.songs.length} {playlist.songs.length === 1 ? t('playlistTrackCount1' as any) : t('playlistTracksCount' as any)}</p>
         </div>
       </div>
 
       {/* Кнопки управления */}
-      <div className="flex flex-wrap items-center gap-3 sm:gap-4 px-3 sm:px-6 py-4 sm:py-6">
-        <button
-          onClick={handlePlayAll}
-          className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full bg-[#1db954] shadow-lg flex items-center justify-center cursor-pointer hover:scale-105 hover:bg-[#1ed760] transition"
-        >
-          <img
-            src={isPlaylistPlaying ? assets.pause_icon : assets.play_icon}
-            alt={t('playAria' as any)}
-            className="w-5 h-5 sm:w-6 sm:h-6"
-          />
-        </button>
+      <div className="page-actions -mx-3 sm:-mx-5 flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-6">
+        <PlayButton playing={isPlaylistPlaying} onClick={handlePlayAll} size={56} disabled={visibleSongs.length === 0} />
 
         <button
           onClick={() => setIsAddOpen(true)}
@@ -397,7 +398,7 @@ function PlaylistPage() {
         <button
           onClick={handleSharePlaylist}
           className={`text-sm font-semibold px-4 py-2 rounded-full border transition-colors ${copied
-              ? 'bg-green-600 border-green-600 text-white'
+              ? 'bg-[#1ed760] border-[#1ed760] text-black'
               : 'bg-transparent border-zinc-600 text-white hover:border-white'
             }`}
         >
@@ -411,14 +412,14 @@ function PlaylistPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('playlistSearchPlaceholder' as any)}
-          className="bg-[#242424] border border-zinc-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500 transition-colors w-full sm:w-56"
+          className="bg-[#242424] border border-zinc-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white transition-colors w-full sm:w-56"
         />
 
         <div className="flex items-center gap-2">
           <select
             value={sortKey}
             onChange={(e) => setSortKey(e.target.value as SortKey)}
-            className="bg-[#242424] border border-zinc-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-green-500 transition-colors"
+            className="bg-[#242424] border border-zinc-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white transition-colors"
           >
             <option value="dateAdded">{t('playlistSortDateAdded' as any)}</option>
             <option value="name">{t('playlistSortName' as any)}</option>
@@ -454,13 +455,13 @@ function PlaylistPage() {
           <p className="text-zinc-400 text-sm px-4 py-8 text-center">{t('playlistSearchEmpty' as any)} «{search}»</p>
         ) : (
           <>
-            <div className="grid grid-cols-[16px_4fr_2fr_2fr_auto_minmax(56px,1fr)] gap-2 sm:gap-4 px-2 sm:px-4 py-2 text-neutral-400 text-sm border-b border-[#2a2a2a]">
+            <div className="grid grid-cols-[16px_minmax(0,1fr)_24px_40px] sm:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_24px_56px] md:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_minmax(0,2fr)_24px_56px] gap-2 sm:gap-4 px-2 sm:px-4 py-2 text-neutral-400 text-sm border-b border-[#2a2a2a]">
               <span>#</span>
               <span>{t('playlistColName' as any)}</span>
               <span className="hidden sm:block">{t('playlistColArtist' as any)}</span>
               <span className="hidden md:block">{t('playlistColAlbum' as any)}</span>
               <span></span>
-              <img src={assets.clock_icon} alt={t('durationAria' as any)} className="w-4 h-4 justify-self-end" />
+              <ClockIcon size={16} aria-label={t('durationAria' as any)} className="justify-self-end" />
             </div>
             <div className="mt-2">
               {visibleSongs.map((song, index) => {
@@ -484,22 +485,20 @@ function PlaylistPage() {
                         playWithId(song._id)
                       }
                     }}
-                    className={`grid grid-cols-[16px_4fr_2fr_2fr_auto_minmax(56px,1fr)] gap-2 sm:gap-4 px-2 sm:px-4 py-2 rounded-md hover:bg-[#2a2a2a] cursor-pointer group transition-all ${
+                    className={`grid grid-cols-[16px_minmax(0,1fr)_24px_40px] sm:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_24px_56px] md:grid-cols-[16px_minmax(0,4fr)_minmax(0,2fr)_minmax(0,2fr)_24px_56px] gap-2 sm:gap-4 px-2 sm:px-4 py-2 rounded-md hover:bg-white/10 cursor-pointer group transition-all ${
                       draggedId === song._id ? 'opacity-40 scale-[0.98]' :
-                      dragOverId === song._id ? 'border-t-2 border-[#1db954]' : ''
-                    } ${isActive ? 'text-[#1db954]' : 'text-neutral-300'}`}
+                      dragOverId === song._id ? 'border-t-2 border-[#1ed760]' : ''
+                    } ${isActive ? 'text-[#1ed760]' : 'text-neutral-300'}`}
                   >
                     <span className="self-center text-sm relative w-4 h-4">
                       <span className={`${isActivePlaying ? 'hidden' : 'group-hover:hidden'}`}>{index + 1}</span>
-                      <img
-                        src={isActivePlaying ? assets.pause_icon : assets.play_icon}
-                        alt=""
-                        className={`w-3 h-3 absolute inset-0 m-auto ${isActivePlaying ? 'block' : 'hidden group-hover:block'}`}
-                      />
+                      <span className={`absolute inset-0 items-center justify-center text-white ${isActivePlaying ? 'flex' : 'hidden group-hover:flex'}`}>
+                        {isActivePlaying ? <PauseIcon size={14} className="text-[#1ed760]" /> : <PlayIcon size={14} />}
+                      </span>
                     </span>
                     <div className="flex items-center gap-3 min-w-0">
                       <img src={resolveUrl(song.image)} alt={song.name} className="w-10 h-10 rounded object-cover shrink-0" />
-                      <span className={`text-sm truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+                      <span className={`text-base truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
                         {song.name}
                       </span>
                     </div>
@@ -515,7 +514,7 @@ function PlaylistPage() {
                     <span className="hidden md:block self-center text-sm truncate">
                       {(song.album && albumNames[song.album]) || '—'}
                     </span>
-                    {!previewData && canEdit && (
+                    {!previewData && canEdit ? (
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
@@ -530,7 +529,7 @@ function PlaylistPage() {
                           <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </button>
-                    )}
+                    ) : <span />}
                     <span className="self-center text-sm justify-self-end">{song.duration}</span>
                   </div>
                 )

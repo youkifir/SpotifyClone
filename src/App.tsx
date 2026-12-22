@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Player from './components/Player'
+import RightPanel, { type RightPanelView } from './components/RightPanel'
 import Home from './pages/Home'
 import AlbumPage from './pages/AlbumPage'
 import AuthPage from './pages/AuthPage'
@@ -20,7 +21,14 @@ import { FullScreenPlayer } from './components/FullScreenPlayer'
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  // На широкому екрані панель «Зараз грає» відкрита одразу
+  const [panel, setPanel] = useState<RightPanelView | null>(() => (window.innerWidth >= 1280 ? 'now' : null))
   const { token, loading } = useAuth()
+  const { pathname } = useLocation()
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  // Нова сторінка відкривається згори
+  useEffect(() => { contentRef.current?.scrollTo(0, 0) }, [pathname])
 
   if (loading) {
     return (
@@ -32,9 +40,8 @@ function App() {
 
   if (!token) {
     return (
-      <div className="h-screen w-screen bg-[#09090b] relative flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-tr from-green-500/10 via-transparent to-zinc-500/5 blur-[120px] pointer-events-none" />
-        <div className="z-10 w-full h-full flex items-center justify-center backdrop-blur-md">
+      <div className="h-dvh w-screen bg-linear-to-b from-[#2a2a2a] to-black overflow-y-auto">
+        <div className="min-h-full flex items-center justify-center py-8">
           <Routes>
             <Route path="/login" element={<AuthPage isLoginMode={true} />} />
             <Route path="/register" element={<AuthPage isLoginMode={false} />} />
@@ -48,7 +55,7 @@ function App() {
   return (
     <PlayerContextProvider>
       <NotificationProvider>
-        <div className="h-screen w-screen bg-black flex flex-col p-2 gap-2 overflow-hidden select-none">
+        <div className="h-dvh w-screen bg-black text-white flex flex-col p-2 gap-2 overflow-hidden select-none">
           {/* Верхній Navbar */}
           <Navbar onToggleSidebar={() => setIsSidebarOpen((open) => !open)} />
 
@@ -59,7 +66,7 @@ function App() {
             <div 
               style={{ width: isSidebarCollapsed ? '72px' : undefined }}
               className={`h-full transition-all duration-300 ease-in-out shrink-0 hidden lg:block overflow-hidden rounded-lg
-                ${!isSidebarCollapsed ? 'w-[25%] max-w-[360px] min-w-[220px]' : ''}`}
+                ${!isSidebarCollapsed ? 'w-[24%] max-w-[380px] min-w-[260px]' : ''}`}
             >
               <Sidebar 
                 isOpen={isSidebarOpen} 
@@ -80,7 +87,7 @@ function App() {
             </div>
 
             {/* Сторінки додатку — заповнюють увесь простір поруч із сайдбаром */}
-            <div className="flex-1 min-w-0 bg-[#121212] rounded-lg text-white p-3 sm:p-5 overflow-y-auto custom-scrollbar">
+            <div ref={contentRef} className="flex-1 min-w-0 bg-[#121212] rounded-lg text-white p-3 sm:p-5 overflow-y-auto custom-scrollbar">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/album/:id" element={<AlbumPage />} />
@@ -93,10 +100,12 @@ function App() {
                 <Route path="*" element={<Navigate to="/" />} />
               </Routes>
             </div>
+
+            {panel && <RightPanel view={panel} onViewChange={setPanel} onClose={() => setPanel(null)} />}
           </div>
 
           {/* Нижній плеєр */}
-          <Player />
+          <Player panel={panel} onTogglePanel={(view) => setPanel((p) => (p === view ? null : view))} />
         </div>
 
         {/* Повноекранний програвач */}

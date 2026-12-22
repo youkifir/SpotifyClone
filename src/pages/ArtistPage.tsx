@@ -2,7 +2,9 @@ import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { usePlayer } from '../context/usePlayer'
 import { useAuth } from '../context/AuthContext'
-import { assets } from '../assets/assets'
+import PlayButton from '../components/PlayButton'
+import { ClockIcon, PauseIcon, PlayIcon } from '../components/icons'
+import { useCoverColor } from '../hooks/useCoverColor'
 import { apiFetch, isOfflineError } from '../utils/apiError'
 import { ErrorScreen, LoadingScreen, EmptyScreen } from '../components/StateScreens'
 import { useLanguage } from '../context/LanguageContext'
@@ -52,7 +54,7 @@ function ArtistPage() {
   const [activeTab, setActiveTab] = useState<'tracks' | 'about'>('tracks')
 
   const { t, language } = useLanguage()
-  const artistName = decodeURIComponent(name || '')
+  const artistName = name || ''
   const [offline, setOffline] = useState(false)
 
   const [following, setFollowing] = useState(false)
@@ -178,6 +180,8 @@ function ArtistPage() {
 
   const heroCover = artistInfo?.image ? resolveUrl(artistInfo.image) : null
 
+  const heroColor = useCoverColor(heroCover ?? undefined)
+
   // Топ-5 треків (за назвою; якщо бек поверне порядок — береться перші 5)
   const topTracks = songs.slice(0, 5)
 
@@ -204,22 +208,13 @@ function ArtistPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col min-h-full" style={{ '--hero': heroColor } as React.CSSProperties}>
       {/* ── Hero banner ── */}
       <div
-        className="relative flex items-end gap-6 p-6 sm:p-8 rounded-lg overflow-hidden mb-2"
-        style={{ minHeight: 240, background: 'linear-gradient(180deg, #2a2a2a 0%, #121212 100%)' }}
+        className="page-hero relative -mx-3 sm:-mx-5 -mt-3 sm:-mt-5 flex items-end gap-6 p-4 sm:p-6 pt-20"
       >
-        {heroCover && (
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-25 blur-xl scale-110"
-            style={{ backgroundImage: `url(${heroCover})` }}
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/60 to-transparent" />
-
         {/* Аватар */}
-        <div className="relative z-10 w-32 h-32 sm:w-44 sm:h-44 rounded-full overflow-hidden shadow-2xl border-2 border-white/10 shrink-0">
+        <div className="relative z-10 w-28 h-28 sm:w-52 sm:h-52 rounded-full overflow-hidden shadow-[0_4px_60px_rgba(0,0,0,0.5)] shrink-0">
           {heroCover ? (
             <img src={heroCover} alt={artistName} className="w-full h-full object-cover" />
           ) : (
@@ -231,8 +226,8 @@ function ArtistPage() {
 
         {/* Інфо */}
         <div className="relative z-10 flex flex-col gap-1 min-w-0 pb-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-neutral-300">Виконавець</span>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white leading-none">{artistName}</h1>
+          <span className="text-sm font-medium">Виконавець</span>
+          <h1 className="text-3xl sm:text-5xl 2xl:text-7xl font-extrabold tracking-tight text-white leading-tight [overflow-wrap:anywhere]">{artistName}</h1>
 
           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-neutral-400">
             {artistInfo?.country && (
@@ -242,37 +237,27 @@ function ArtistPage() {
               <span className="bg-white/10 px-2 py-0.5 rounded-full text-xs">з {artistInfo.formedYear}</span>
             )}
             {(artistInfo?.genres || []).map((g) => (
-              <span key={g} className="bg-[#1db954]/20 text-[#1db954] px-2 py-0.5 rounded-full text-xs">{g}</span>
+              <span key={g} className="bg-black/25 text-white px-2.5 py-1 rounded-full text-xs">{g}</span>
             ))}
           </div>
 
-          <p className="text-neutral-400 text-sm mt-1">
+          <p className="text-white/80 text-sm mt-1">
             {songs.length} {songs.length === 1 ? 'трек' : songs.length <= 4 ? 'треки' : 'треків'}
             {totalSeconds > 0 && (
               <span className="ml-2">
                 • {Math.floor(totalSeconds / 60)} хв
               </span>
             )}
-            {songs.some((s) => s.source === 'itunes') && (
-              <span className="ml-2 text-xs bg-white/10 text-neutral-300 px-2 py-0.5 rounded-full">iTunes</span>
+            {songs.some((s) => s.source !== 'local') && (
+              <span className="ml-2 text-xs bg-white/10 text-neutral-300 px-2 py-0.5 rounded-full">Audius</span>
             )}
           </p>
         </div>
       </div>
 
       {/* ── Кнопки керування ── */}
-      <div className="flex items-center gap-5 px-4 py-4">
-        <button
-          onClick={handlePlayAll}
-          disabled={songs.length === 0}
-          className="w-14 h-14 rounded-full bg-[#1db954] hover:bg-[#1ed760] hover:scale-105 transition flex items-center justify-center shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <img
-            src={isAnyActive && playStatus ? assets.pause_icon : assets.play_icon}
-            alt="Play"
-            className="w-6 h-6"
-          />
-        </button>
+      <div className="page-actions -mx-3 sm:-mx-5 flex items-center gap-5 px-4 sm:px-6 py-6">
+        <PlayButton playing={isAnyActive && playStatus} onClick={handlePlayAll} size={56} disabled={songs.length === 0} />
         {token && (
           <button
             onClick={handleFollow}
@@ -280,7 +265,7 @@ function ArtistPage() {
             className={`px-5 py-1.5 rounded-full text-sm font-bold border transition disabled:opacity-50 ${
               following
                 ? 'border-white/30 text-white hover:border-red-400 hover:text-red-400'
-                : 'border-[#1db954] text-[#1db954] hover:bg-[#1db954]/10'
+                : 'border-white/50 text-white hover:border-white'
             }`}
           >
             {followLoading ? '...' : following ? t('unfollowArtist') : t('followArtist')}
@@ -324,7 +309,7 @@ function ArtistPage() {
                 <span>Назва</span>
                 <span className="hidden sm:block">Опис</span>
                 <span className="hidden sm:block">Джерело</span>
-                <img src={assets.clock_icon} alt="" className="w-4 h-4 justify-self-end" />
+                <ClockIcon size={16} className="justify-self-end" />
               </div>
 
               {songs.map((song, i) => {
@@ -336,17 +321,15 @@ function ArtistPage() {
                     key={song.id}
                     onClick={() => playWithId(song.id)}
                     className={`grid grid-cols-[16px_1fr_auto_auto] sm:grid-cols-[16px_1fr_2fr_auto_auto] gap-3 px-4 py-2.5 rounded-md cursor-pointer hover:bg-white/5 group transition ${
-                      isActive ? 'text-[#1db954]' : 'text-neutral-300'
+                      isActive ? 'text-[#1ed760]' : 'text-neutral-300'
                     }`}
                   >
                     {/* Індекс / іконка */}
                     <span className="self-center text-sm relative w-4 h-4">
                       <span className={`${isPlaying ? 'hidden' : 'group-hover:hidden'}`}>{i + 1}</span>
-                      <img
-                        src={isPlaying ? assets.pause_icon : assets.play_icon}
-                        alt=""
-                        className={`w-3 h-3 absolute inset-0 m-auto ${isPlaying ? 'block' : 'hidden group-hover:block'}`}
-                      />
+                      <span className={`absolute inset-0 items-center justify-center text-white ${isPlaying ? 'flex' : 'hidden group-hover:flex'}`}>
+                        {isPlaying ? <PauseIcon size={14} className="text-[#1ed760]" /> : <PlayIcon size={14} />}
+                      </span>
                     </span>
 
                     {/* Обкладинка + назва */}
@@ -357,7 +340,7 @@ function ArtistPage() {
                         className="w-10 h-10 rounded object-cover shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+                        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
                           {song.name}
                         </p>
                         <p className="text-xs text-neutral-500 truncate">{song.artist}</p>
@@ -371,10 +354,10 @@ function ArtistPage() {
 
                     {/* Джерело */}
                     <span className="hidden sm:block self-center">
-                      {song.source === 'itunes' ? (
-                        <span className="text-xs bg-white/10 text-neutral-400 px-2 py-0.5 rounded-full">iTunes</span>
+                      {song.source !== 'local' ? (
+                        <span className="text-xs bg-white/10 text-neutral-400 px-2 py-0.5 rounded-full">Audius</span>
                       ) : (
-                        <span className="text-xs bg-[#1db954]/20 text-[#1db954] px-2 py-0.5 rounded-full">Local</span>
+                        <span className="text-xs bg-[#1ed760]/20 text-[#1ed760] px-2 py-0.5 rounded-full">Local</span>
                       )}
                     </span>
 
@@ -412,7 +395,7 @@ function ArtistPage() {
                 return genreList.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {genreList.map((g: string) => (
-                      <span key={g} className="bg-[#1db954]/20 text-[#1db954] text-xs font-semibold px-3 py-1 rounded-full capitalize">
+                      <span key={g} className="bg-[#1ed760]/20 text-[#1ed760] text-xs font-semibold px-3 py-1 rounded-full capitalize">
                         {g}
                       </span>
                     ))}
@@ -537,7 +520,7 @@ function ArtistPage() {
                       key={song.id}
                       onClick={() => playWithId(song.id)}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-white/10 group transition ${
-                        isActive ? 'text-[#1db954]' : 'text-neutral-300'
+                        isActive ? 'text-[#1ed760]' : 'text-neutral-300'
                       }`}
                     >
                       <span className="w-5 text-center text-sm text-neutral-500 group-hover:hidden shrink-0">
@@ -549,7 +532,7 @@ function ArtistPage() {
                         className="w-10 h-10 rounded object-cover shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+                        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
                           {song.name}
                         </p>
                         {song.desc && (

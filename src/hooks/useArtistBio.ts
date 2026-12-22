@@ -205,7 +205,6 @@ export function useArtistBio(
             // Перевіряємо чи отриманий текст вже на потрібній мові.
             // fetchWikipediaSummary повертає локальну статтю якщо знайшла,
             // або англійську. Якщо мова не en і текст прийшов з en.wikipedia — перекладаємо.
-            const needsTranslation = siteLang !== 'en' && langConfig.wiki !== 'en'
             // Проста евристика: якщо запит до локальної вікі вдався — translate не потрібен.
             // Ми не знаємо звідки прийшов текст, тому перекладаємо завжди крім en→en.
             if (siteLang === 'en') {

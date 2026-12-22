@@ -1,10 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { usePlayer } from '../context/usePlayer'
+import { PauseIcon, PlayIcon } from '../components/icons'
 import { useLike } from '../hooks/Uselike'
+import { useLanguage } from '../context/LanguageContext'
 import type { Song } from '../context/PlayerContext'
 
 const API = 'http://localhost:5000'
+
+const GENRE_COLORS = ['#dc148c', '#006450', '#8400e7', '#1e3264', '#e8115b', '#537aa1', '#bc5900', '#148a08', '#8d67ab', '#27856a', '#a0244c', '#477d95']
 
 interface ApiSong {
   _id: string
@@ -65,8 +69,8 @@ function SongCard({
   return (
     <div
       onClick={onPlay}
-      className={`group relative flex flex-col rounded-xl p-3 cursor-pointer transition-all duration-200 ${
-        isActive ? 'bg-[#1db954]/10 ring-1 ring-[#1db954]/30' : 'bg-[#181818] hover:bg-[#282828]'
+      className={`group relative flex flex-col rounded-md p-3 cursor-pointer transition-colors ${
+        isActive ? 'bg-white/10' : 'hover:bg-white/10'
       }`}
     >
       {/* Cover */}
@@ -86,17 +90,11 @@ function SongCard({
             isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
-          <div className="w-11 h-11 rounded-full bg-[#1db954] shadow-xl flex items-center justify-center translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
+          <div className="w-11 h-11 rounded-full bg-[#1ed760] shadow-xl flex items-center justify-center translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
             {isPlaying ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                <rect x="3" y="4" width="4" height="16" rx="1" />
-                <rect x="10" y="4" width="4" height="16" rx="1" />
-                <rect x="17" y="4" width="4" height="16" rx="1" />
-              </svg>
+              <PauseIcon size={18} className="text-black" />
             ) : (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="white">
-                <polygon points="5,3 19,12 5,21" />
-              </svg>
+              <PlayIcon size={18} className="text-black" />
             )}
           </div>
         </div>
@@ -115,8 +113,8 @@ function SongCard({
             width="13"
             height="13"
             viewBox="0 0 24 24"
-            fill={isLiked ? '#1db954' : 'none'}
-            stroke={isLiked ? '#1db954' : '#fff'}
+            fill={isLiked ? '#1ed760' : 'none'}
+            stroke={isLiked ? '#1ed760' : '#fff'}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -126,7 +124,7 @@ function SongCard({
         </button>
       </div>
 
-      <p className={`text-sm font-semibold truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+      <p className={`text-sm font-semibold truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
         {song.name}
       </p>
       <p className="text-xs text-neutral-400 truncate mt-0.5">{song.artist}</p>
@@ -159,7 +157,7 @@ function SongRow({
     <li
       onClick={onPlay}
       className={`group flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors ${
-        isActive ? 'bg-[#1db954]/10' : 'hover:bg-[#282828]'
+        isActive ? 'bg-[#1ed760]/10' : 'hover:bg-[#282828]'
       }`}
     >
       {/* Index / play icon */}
@@ -168,7 +166,7 @@ function SongRow({
           {index + 1}
         </span>
         {isPlaying ? (
-          <svg className="mx-auto group-hover:block hidden" width="13" height="13" viewBox="0 0 24 24" fill="#1db954">
+          <svg className="mx-auto group-hover:block hidden" width="13" height="13" viewBox="0 0 24 24" fill="#1ed760">
             <rect x="3" y="4" width="4" height="16" rx="1" />
             <rect x="10" y="4" width="4" height="16" rx="1" />
             <rect x="17" y="4" width="4" height="16" rx="1" />
@@ -179,7 +177,7 @@ function SongRow({
           </svg>
         )}
         {isActive && !isPlaying && (
-          <svg className="mx-auto block group-hover:hidden" width="13" height="13" viewBox="0 0 24 24" fill="#1db954">
+          <svg className="mx-auto block group-hover:hidden" width="13" height="13" viewBox="0 0 24 24" fill="#1ed760">
             <rect x="3" y="4" width="4" height="16" rx="1" />
             <rect x="10" y="4" width="4" height="16" rx="1" />
           </svg>
@@ -199,7 +197,7 @@ function SongRow({
 
       {/* Title / artist */}
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+        <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
           {song.name}
         </p>
         <p className="text-xs text-neutral-400 truncate">{song.artist}</p>
@@ -222,8 +220,8 @@ function SongRow({
           width="14"
           height="14"
           viewBox="0 0 24 24"
-          fill={isLiked ? '#1db954' : 'none'}
-          stroke={isLiked ? '#1db954' : '#b3b3b3'}
+          fill={isLiked ? '#1ed760' : 'none'}
+          stroke={isLiked ? '#1ed760' : '#b3b3b3'}
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -332,6 +330,8 @@ export default function SearchPage() {
   const navigate = useNavigate()
 
   const query = searchParams.get('q') || ''
+  const genre = searchParams.get('genre') || ''
+  const { t } = useLanguage()
   const [inputValue, setInputValue] = useState(query)
   const [results, setResults] = useState<SearchResults>({
     songs: [],
@@ -342,7 +342,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
-  const [animatingId, setAnimatingId] = useState<string | null>(null)
+  const [genres, setGenres] = useState<string[]>([])
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -360,9 +360,16 @@ export default function SearchPage() {
     setInputValue(query)
   }, [query])
 
-  const doSearch = useCallback(async (q: string) => {
+  useEffect(() => {
+    fetch(`${API}/api/songs/genres`)
+      .then((r) => r.json())
+      .then((res) => setGenres(res.data || []))
+      .catch(() => { /* без плиток жанрів пошук усе одно працює */ })
+  }, [])
+
+  const doSearch = useCallback(async (q: string, genreName: string) => {
     const trimmed = q.trim()
-    if (!trimmed) {
+    if (!trimmed && !genreName) {
       setResults({ songs: [], topArtists: [], albums: [], rawSongs: [] })
       return
     }
@@ -371,7 +378,9 @@ export default function SearchPage() {
     setError(null)
 
     try {
-      const res = await fetch(`${API}/api/songs/search?q=${encodeURIComponent(trimmed)}`)
+      const res = await fetch(trimmed
+        ? `${API}/api/songs/search?q=${encodeURIComponent(trimmed)}`
+        : `${API}/api/songs?genre=${encodeURIComponent(genreName)}`)
       if (!res.ok) throw new Error(`Статус ${res.status}`)
       const data = await res.json()
 
@@ -401,11 +410,11 @@ export default function SearchPage() {
   // Debounce search when query param changes
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => doSearch(query), 300)
+    debounceRef.current = setTimeout(() => doSearch(query, genre), 300)
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [query, doSearch])
+  }, [query, genre, doSearch])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
@@ -433,19 +442,17 @@ export default function SearchPage() {
   const handleLike = (e: React.MouseEvent, songId: string) => {
     e.stopPropagation()
     toggleLike(songId)
-    setAnimatingId(songId)
-    setTimeout(() => setAnimatingId(null), 400)
   }
 
   const hasSongs = results.songs.length > 0
   const hasArtists = results.topArtists.length > 0
   const hasResults = hasSongs || hasArtists || results.albums.length > 0
-  const searched = query.trim().length > 0
+  const searched = query.trim().length > 0 || genre.length > 0
 
   return (
     <div className="min-h-full">
       {/* ── Пошуковий рядок ── */}
-      <div className="sticky top-0 z-20 bg-[#121212]/90 backdrop-blur-md pt-1 pb-3">
+      <div className="sticky top-0 z-20 bg-[#121212] pt-1 pb-3">
         <div className="flex items-center gap-3">
           {/* Back button */}
           <button
@@ -500,18 +507,23 @@ export default function SearchPage() {
 
         {/* Порожній стан — нічого не введено */}
         {!searched && !loading && (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#1a1a1a] flex items-center justify-center mb-4">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
+          <section className="pt-2">
+            <h2 className="text-2xl font-bold mb-4">{t('browseAll')}</h2>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 sm:gap-6">
+              {genres.map((name, i) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => setSearchParams({ genre: name })}
+                  className="h-28 rounded-lg p-4 text-left text-xl font-bold leading-tight cursor-pointer overflow-hidden relative transition hover:brightness-110"
+                  style={{ background: GENRE_COLORS[i % GENRE_COLORS.length] }}
+                >
+                  {name}
+                  <span aria-hidden="true" className="absolute -right-3 -bottom-3 w-20 h-20 rounded bg-black/20 rotate-[25deg]" />
+                </button>
+              ))}
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Пошук музики</h2>
-            <p className="text-neutral-400 text-sm max-w-xs">
-              Введи назву треку, ім'я виконавця або альбому
-            </p>
-          </div>
+          </section>
         )}
 
         {/* Завантаження */}
@@ -535,8 +547,8 @@ export default function SearchPage() {
             <p className="text-white font-semibold mb-1">Помилка пошуку</p>
             <p className="text-neutral-400 text-sm">{error}</p>
             <button
-              onClick={() => doSearch(query)}
-              className="mt-4 px-5 py-2 bg-[#1db954] text-black text-sm font-semibold rounded-full hover:bg-[#1ed760] transition-colors"
+              onClick={() => doSearch(query, genre)}
+              className="mt-4 px-5 py-2 bg-[#1ed760] text-black text-sm font-semibold rounded-full hover:bg-[#3be477] transition-colors"
             >
               Спробувати ще раз
             </button>
@@ -555,7 +567,7 @@ export default function SearchPage() {
             </div>
             <h2 className="text-xl font-bold text-white mb-2">Нічого не знайдено</h2>
             <p className="text-neutral-400 text-sm max-w-xs">
-              За запитом <span className="text-white font-medium">«{query}»</span> нічого не знайдено.
+              За запитом <span className="text-white font-medium">«{query || genre}»</span> нічого не знайдено.
               Спробуй іншу назву або виконавця.
             </p>
           </div>
@@ -566,9 +578,9 @@ export default function SearchPage() {
           <div className="space-y-8">
 
             {/* ── Виконавці ── */}
-            {hasArtists && (
+            {hasArtists && !genre && (
               <section>
-                <h2 className="text-lg font-bold text-white mb-4">Виконавці</h2>
+                <h2 className="text-2xl font-bold text-white mb-4">Виконавці</h2>
                 <div className="flex flex-wrap gap-1">
                   {results.topArtists.map((name) => (
                     <ArtistCard
@@ -586,7 +598,7 @@ export default function SearchPage() {
               <section>
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-lg font-bold text-white">Треки</h2>
+                    <h2 className="text-2xl font-bold text-white">{genre && !query ? genre : t('chipTracks')}</h2>
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {results.songs.length} {results.songs.length === 1 ? 'результат' : results.songs.length < 5 ? 'результати' : 'результатів'}
                     </p>
@@ -598,7 +610,7 @@ export default function SearchPage() {
                 <div className="flex items-center gap-3 mb-4">
                   <button
                     onClick={() => handlePlay(results.songs[0])}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-[#1db954] text-black text-sm font-bold rounded-full hover:bg-[#1ed760] hover:scale-105 transition-all"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-[#1ed760] text-black text-sm font-bold rounded-full hover:bg-[#3be477] hover:scale-105 transition-all"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                       <polygon points="5,3 19,12 5,21" />

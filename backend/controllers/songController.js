@@ -1,6 +1,17 @@
 const Song = require('../models/Song');
-const { searchItunes } = require('../utils/itunes');
+const { searchAudius, artistTracksAudius } = require('../utils/audius');
+const escapeRegex = require('../utils/escapeRegex');
 const { fetchLyrics } = require('../utils/lyrics');
+
+// Зберігає нові зовнішні треки й повертає їхні документи з бази
+async function saveExternalTracks(tracks) {
+  if (tracks.length === 0) return [];
+  const externalIds = tracks.map((t) => t.externalId);
+  const known = new Set(await Song.find({ externalId: { $in: externalIds } }).distinct('externalId'));
+  const fresh = tracks.filter((t) => !known.has(t.externalId));
+  if (fresh.length > 0) await Song.insertMany(fresh, { ordered: false });
+  return Song.find({ externalId: { $in: externalIds } });
+}
 
 const getSongs = async (req, res, next) => {
   try {
@@ -70,43 +81,19 @@ const searchSongs = async (req, res, next) => {
 
     const localResults = await Song.find({
       $or: [
-        { name: { $regex: q, $options: 'i' } },
-        { artist: { $regex: q, $options: 'i' } },
+        { name: { $regex: escapeRegex(q), $options: 'i' } },
+        { artist: { $regex: escapeRegex(q), $options: 'i' } },
       ],
     });
 
     let combined = [...localResults];
 
-    if (localResults.length < 5) {
-      let externalResults = [];
-
+    if (localResults.length < 15) {
       try {
-        const itunesTracks = await searchItunes(q, 10);
-
-        const existingIds = new Set(
-          (
-            await Song.find({
-              externalId: { $in: itunesTracks.map((track) => track.externalId) },
-            })
-          ).map((song) => song.externalId)
-        );
-
-        const newTracks = itunesTracks.filter(
-          (track) => !existingIds.has(track.externalId)
-        );
-
-        if (newTracks.length > 0) {
-          await Song.insertMany(newTracks);
-        }
-
-        externalResults = await Song.find({
-          externalId: { $in: itunesTracks.map((track) => track.externalId) },
-        });
+        combined = [...combined, ...(await saveExternalTracks(await searchAudius(q, 20)))];
       } catch (externalErr) {
-        console.error('⚠️ iTunes API is unavailable:', externalErr.message);
+        console.error('⚠️ Audius API is unavailable:', externalErr.message);
       }
-
-      combined = [...combined, ...externalResults];
     }
 
     const uniqueSongs = Array.from(
@@ -131,7 +118,7 @@ const searchSongs = async (req, res, next) => {
       )[0];
 
       const allSongsByArtist = await Song.find({
-        artist: { $regex: `^${bestArtist}$`, $options: 'i' },
+        artist: { $regex: `^${escapeRegex(bestArtist)}$`, $options: 'i' },
       });
 
       topArtist = {
@@ -299,7 +286,7 @@ const getSongLyrics = async (req, res, next) => {
   }
 };
 
-const searchItunesPreview = async (req, res, next) => {
+const searchExternalSongs = async (req, res, next) => {
   try {
     const q = (req.query.q || '').trim();
 
@@ -311,7 +298,7 @@ const searchItunesPreview = async (req, res, next) => {
       });
     }
 
-    const tracks = await searchItunes(q, 20);
+    const tracks = await searchAudius(q, 20);
 
     const externalIds = tracks.map((t) => t.externalId);
     const existing = await Song.find({ externalId: { $in: externalIds } }).select('externalId');
@@ -324,7 +311,7 @@ const searchItunesPreview = async (req, res, next) => {
 
     res.json({
       success: true,
-      message: 'iTunes search completed',
+      message: 'External search completed',
       data: results,
     });
   } catch (err) {
@@ -334,61 +321,33 @@ const searchItunesPreview = async (req, res, next) => {
 
 const getArtistSongs = async (req, res, next) => {
   try {
-    const artistName = decodeURIComponent(req.params.name || '').trim();
+    const artistName = (req.params.name || '').trim();
 
     if (!artistName) {
       return res.status(400).json({ success: false, message: 'Artist name is required' });
     }
 
     const localSongs = await Song.find({
-      artist: { $regex: `^${artistName}$`, $options: 'i' },
+      artist: { $regex: `^${escapeRegex(artistName)}$`, $options: 'i' },
     }).sort({ createdAt: 1 });
 
     let combined = [...localSongs];
 
+    let audiusImage = '';
     try {
-      const itunesTracks = await searchItunes(artistName, 25);
-
-      const filtered = itunesTracks.filter(
-        (t) => t.artist && t.artist.toLowerCase() === artistName.toLowerCase()
-      );
-
-      if (filtered.length > 0) {
-        const existingIds = new Set(
-          (
-            await Song.find({
-              externalId: { $in: filtered.map((t) => t.externalId) },
-            })
-          ).map((s) => s.externalId)
-        );
-
-        const newTracks = filtered.filter((t) => !existingIds.has(t.externalId));
-        if (newTracks.length > 0) {
-          try {
-            await Song.insertMany(newTracks, { ordered: false });
-          } catch (insertErr) {
-            if (insertErr.code !== 11000 && !(insertErr.writeErrors?.every?.((e) => e.code === 11000))) {
-              console.error('insertMany error:', insertErr.message);
-            }
-          }
-        }
-
-        const itunesSongs = await Song.find({
-          externalId: { $in: filtered.map((t) => t.externalId) },
-        });
-
-        combined = [...combined, ...itunesSongs];
-      }
-    } catch (itunesErr) {
-      console.error('⚠️ iTunes API unavailable:', itunesErr.message);
+      const external = await artistTracksAudius(artistName);
+      audiusImage = external.image;
+      combined = [...combined, ...(await saveExternalTracks(external.songs))];
+    } catch (externalErr) {
+      console.error('⚠️ Audius API unavailable:', externalErr.message);
     }
 
     const unique = Array.from(
       new Map(combined.map((s) => [String(s._id), s])).values()
     );
 
-    let artistImage = unique[0]?.image || '';
-    try {
+    let artistImage = audiusImage || unique[0]?.image || '';
+    if (!audiusImage) try {
       const deezerRes = await fetch(
         `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&limit=5`,
         { headers: { 'User-Agent': 'SpotifyClone/1.0' } }
@@ -444,7 +403,7 @@ module.exports = {
   getSongs,
   getSongById,
   searchSongs,
-  searchItunesPreview,
+  searchExternalSongs,
   createSong,
   getGenres,
   updateSong,

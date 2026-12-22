@@ -12,6 +12,7 @@ const albumRoutes    = require('./routes/albumRoutes');
 const authRoutes     = require('./routes/authRoutes');
 const playlistRoutes = require('./routes/playlistRoutes');
 const adminRoutes    = require('./routes/adminRoutes');
+const audioRoutes    = require('./routes/audioRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { protect, isAdmin, isMusician } = require('./middleware/auth');
@@ -95,77 +96,8 @@ app.use('/api/notifications', notificationRoutes);
 // POST /api/ai-playlist — проксі до Claude API (API-ключ на сервері, не на фронті)
 app.post('/api/ai-playlist', protect, proxyAIPlaylist);
 
-// ── Захищений аудіо-стрімінг ─────────────────────────────────────────────────
-// Всі аудіо-запити йдуть через цей маршрут з JWT-токеном
-// Пряме звернення до /uploads/songs/... заборонено для аудіофайлів
-const Song = require('./models/Song');
-const https = require('https');
-const http  = require('http');
-
-app.get('/api/audio/stream/:songId', protect, async (req, res) => {
-  try {
-    const song = await Song.findById(req.params.songId);
-    if (!song) return res.status(404).json({ success: false, message: 'Song not found' });
-
-    if (song.source === 'itunes') {
-      // Проксіюємо iTunes URL — клієнт не бачить оригінальну URL
-      const itunesUrl = song.file;
-      if (!itunesUrl || !itunesUrl.startsWith('http')) {
-        return res.status(400).json({ success: false, message: 'Invalid audio source' });
-      }
-      const protocol = itunesUrl.startsWith('https') ? https : http;
-      const range = req.headers['range'];
-      const reqHeaders = { 'User-Agent': 'Mozilla/5.0' };
-      if (range) reqHeaders['Range'] = range;
-
-      protocol.get(itunesUrl, { headers: reqHeaders }, (upstream) => {
-        res.status(upstream.statusCode || 200);
-        // Перекидаємо потрібні заголовки
-        ['content-type','content-length','content-range','accept-ranges'].forEach(h => {
-          if (upstream.headers[h]) res.setHeader(h, upstream.headers[h]);
-        });
-        res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        upstream.pipe(res);
-      }).on('error', () => res.status(502).json({ success: false, message: 'Upstream error' }));
-
-    } else {
-      // Локальний файл — стрімінг з диска з підтримкою range
-      let filePath = song.file;
-      // Normalize: може бути URL http://localhost:5000/uploads/... або відносний uploads/...
-      if (filePath.startsWith('http')) {
-        filePath = filePath.replace(/^https?:\/\/[^/]+\//, '');
-      }
-      const absPath = path.join(__dirname, filePath);
-      if (!fs.existsSync(absPath)) {
-        return res.status(404).json({ success: false, message: 'Audio file not found on disk' });
-      }
-      const stat = fs.statSync(absPath);
-      const fileSize = stat.size;
-      const range = req.headers['range'];
-
-      res.setHeader('Cache-Control', 'no-store');
-      res.setHeader('Content-Type', 'audio/mpeg');
-
-      if (range) {
-        const [startStr, endStr] = range.replace(/bytes=/, '').split('-');
-        const start = parseInt(startStr, 10);
-        const end = endStr ? parseInt(endStr, 10) : fileSize - 1;
-        const chunkSize = end - start + 1;
-        res.status(206);
-        res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
-        res.setHeader('Accept-Ranges', 'bytes');
-        res.setHeader('Content-Length', chunkSize);
-        fs.createReadStream(absPath, { start, end }).pipe(res);
-      } else {
-        res.setHeader('Content-Length', fileSize);
-        fs.createReadStream(absPath).pipe(res);
-      }
-    }
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+// Захищений аудіо-стрімінг (пряме звернення до /uploads/songs заборонено)
+app.use('/api/audio', audioRoutes);
 
 app.get('/', (_req, res) => res.json({ success: true, message: 'Backend працює!', data: null }));
 

@@ -3,8 +3,9 @@ import { assets } from '../assets/assets'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { LANGUAGES } from '../i18n/translations'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import SearchBar from './SearchBar'
+import { HomeIcon } from './icons'
 import { useNotifications } from '../context/NotificationContext.tsx'
 import NotificationPanel from './NotificationPanel'
 
@@ -20,6 +21,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const { user, logout } = useAuth()
   const { t, language, setLanguage } = useLanguage()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   
   const [menuOpen, setMenuOpen] = useState(false)
   const [langMenuOpen, setLangMenuOpen] = useState(false)
@@ -65,7 +67,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   return (
     <>
       {/* Навигационная панель */}
-      <div className='bg-[#121212] h-14 rounded-lg flex items-center justify-between px-3 sm:px-4 w-full select-none shrink-0 relative z-40 gap-2'>
+      <div className='h-12 flex items-center justify-between px-1 sm:px-2 w-full select-none shrink-0 relative z-40 gap-2'>
 
         {/* Левый блок */}
         <div className='flex items-center gap-2 shrink-0'>
@@ -89,13 +91,15 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
         </div>
 
         {/* Центральный блок (Десктопный поиск) */}
-        <div className='hidden md:flex items-center justify-center gap-2 w-full max-w-[450px] min-w-0'>
-          <div
+        <div className='hidden md:flex items-center justify-center gap-2 w-full max-w-[520px] min-w-0'>
+          <button
+            type='button'
             onClick={() => navigate('/')}
-            className='bg-[#1f1f1f] p-3 rounded-full hover:bg-[#2a2a2a] hover:scale-105 cursor-pointer transition flex items-center justify-center w-11 h-11 shrink-0'
+            aria-label={t('home')}
+            className={`bg-[#1f1f1f] rounded-full hover:bg-[#2a2a2a] hover:scale-105 cursor-pointer transition flex items-center justify-center w-12 h-12 shrink-0 ${pathname === '/' ? 'text-white' : 'text-[#b3b3b3] hover:text-white'}`}
           >
-            <img className='w-5' src={assets.home_icon} alt="Home" />
-          </div>
+            <HomeIcon size={24} />
+          </button>
           <SearchBar />
         </div>
 
@@ -116,7 +120,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
 
           <button
             onClick={() => setPremiumModalOpen(true)}
-            className='bg-white text-black text-xs font-bold px-3 py-1.5 rounded-full hover:scale-105 hover:bg-neutral-200 transition hidden xl:block shadow-sm'
+            className='bg-white text-black text-sm font-bold px-4 h-8 rounded-full hover:scale-105 hover:bg-neutral-200 transition hidden xl:block shadow-sm'
           >
             {t('watchPremium')}
           </button>
@@ -126,13 +130,13 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
             <button
               onClick={() => setNotifOpen(o => !o)}
               aria-label="Сповіщення"
-              className='relative bg-[#1f1f1f] p-2.5 rounded-full hover:bg-[#2a2a2a] active:scale-95 transition flex items-center justify-center w-9 h-9 text-[#b3b3b3] hover:text-white'
+              className='relative p-2.5 rounded-full hover:bg-[#1f1f1f] active:scale-95 transition flex items-center justify-center w-9 h-9 text-[#b3b3b3] hover:text-white'
             >
               <svg role="img" height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8 1.5a3 3 0 0 0-3 3v2.37l-1.283 1.283A1 1 0 0 0 3 8.862V10.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.862a1 1 0 0 0-.717-.71l-1.283-1.282V4.5a3 3 0 0 0-3-3zM6.5 13a1.5 1.5 0 0 0 3 0h-3z" />
               </svg>
               {unreadCount > 0 && (
-                <span className='absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1db954] text-black text-[9px] font-bold flex items-center justify-center leading-none'>
+                <span className='absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1ed760] text-black text-[9px] font-bold flex items-center justify-center leading-none'>
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -144,7 +148,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           <div className='relative' ref={menuRef}>
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className='w-9 h-9 rounded-full overflow-hidden bg-[#282828] active:scale-95 transition cursor-pointer flex items-center justify-center font-bold text-xs border border-[#3e3e3e] hover:border-[#1db954] text-white uppercase shrink-0'
+              className='w-10 h-10 rounded-full overflow-hidden bg-[#535353] ring-4 ring-[#1f1f1f] hover:scale-105 active:scale-95 transition cursor-pointer flex items-center justify-center font-bold text-sm text-white uppercase shrink-0'
               aria-label="Профіль"
             >
               {user?.avatar ? (
@@ -165,7 +169,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                 {user?.role === 'admin' && (
                   <button
                     onClick={handleAdminPanel}
-                    className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1db954] hover:bg-[#1db954]/10 transition text-left'
+                    className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1ed760] hover:bg-[#1ed760]/10 transition text-left'
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 2L2 7l10 5 10-5-10-5z" />
@@ -225,7 +229,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                           key={lng.code}
                           onClick={() => { setLanguage(lng.code); setLangMenuOpen(false) }}
                           className={`w-full flex items-center justify-between pl-11 pr-4 py-2 text-sm transition text-left ${
-                            language === lng.code ? 'text-[#1db954]' : 'text-neutral-400 hover:text-white'
+                            language === lng.code ? 'text-[#1ed760]' : 'text-neutral-400 hover:text-white'
                           } hover:bg-[#333333]`}
                         >
                           {lng.label}
@@ -286,14 +290,14 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
             className='bg-[#1a1a1a] border border-[#3e3e3e] rounded-2xl shadow-2xl p-6 sm:p-8 max-w-sm w-full flex flex-col items-center gap-4 animate-scale-up'
             onClick={e => e.stopPropagation()}
           >
-            <div className='w-16 h-16 rounded-full bg-[#1db954]/15 flex items-center justify-center mb-1'>
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1db954" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <div className='w-16 h-16 rounded-full bg-[#1ed760]/15 flex items-center justify-center mb-1'>
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1ed760" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M2 20h20M5 20V10l7-7 7 7v10"/>
                 <path d="M9 20v-6h6v6"/>
               </svg>
             </div>
 
-            <span className='bg-[#1db954]/20 text-[#1db954] text-xs font-bold px-3 py-1 rounded-full tracking-wider uppercase'>
+            <span className='bg-[#1ed760]/20 text-[#1ed760] text-xs font-bold px-3 py-1 rounded-full tracking-wider uppercase'>
               {t('watchPremium')}
             </span>
 
@@ -307,7 +311,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
 
             <button
               onClick={() => setPremiumModalOpen(false)}
-              className='mt-2 w-full sm:w-auto bg-[#1db954] hover:bg-[#17a349] active:scale-95 text-black font-bold text-sm px-8 py-2.5 rounded-full transition'
+              className='mt-2 w-full sm:w-auto bg-[#1ed760] hover:bg-[#3be477] active:scale-95 text-black font-bold text-sm px-8 py-2.5 rounded-full transition'
             >
               {t('premiumClose')}
             </button>

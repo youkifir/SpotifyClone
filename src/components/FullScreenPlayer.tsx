@@ -1,5 +1,8 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import { assets } from '../assets/assets'
+import PlayButton from './PlayButton'
+import { NextIcon, PrevIcon, RepeatIcon, ShuffleIcon } from './icons'
+import { useCoverColor } from '../hooks/useCoverColor'
+import { resolveImage } from '../utils/image'
 import { usePlayer } from '../context/usePlayer'
 import { useLyrics } from '../hooks/useLyrics'
 import { useActiveLyricIndex } from '../hooks/useActiveLyricIndex'
@@ -35,6 +38,8 @@ export const FullScreenPlayer: React.FC = () => {
   } = usePlayer()
 
   const { t } = useLanguage()
+  const trackImageUrl = resolveImage(track.image)
+  const coverColor = useCoverColor(trackImageUrl)
 
   const seekBgRef = useRef<HTMLDivElement>(null)
   const mobileSeekBgRef = useRef<HTMLDivElement>(null)
@@ -224,7 +229,7 @@ export const FullScreenPlayer: React.FC = () => {
   const durationParts = trackDurationStr.split(':').map(Number)
   const fullTrackSec = durationParts.length === 2 ? durationParts[0] * 60 + durationParts[1] : 30
   const isItunes = (track as any)?.source === 'itunes'
-  const previewSec = 30
+  const previewSec = isItunes ? 30 : fullTrackSec
   const previewOffsetSec = isItunes && fullTrackSec > previewSec ? (fullTrackSec - previewSec) / 2 : 0
   const startLine = totalLines > 0 && fullTrackSec > 0
     ? Math.round(totalLines * (previewOffsetSec / fullTrackSec)) : 0
@@ -244,10 +249,6 @@ export const FullScreenPlayer: React.FC = () => {
     return { line, idx, i }
   })
 
-  const trackImageUrl = (track.image as string)?.startsWith('http')
-    ? track.image
-    : `${API}/${track.image}`
-
   const hasLrc = !lrcLoading && lrcLines && lrcLines.length > 0
 
   const renderLyricsContent = (isMobileLayout: boolean) => (
@@ -258,7 +259,7 @@ export const FullScreenPlayer: React.FC = () => {
         </svg>
         <h2 className="text-sm font-bold text-neutral-400 uppercase tracking-widest">{t('playerLyricsTitle' as any)}</h2>
         {lrcLoading && <span className="ml-2 text-xs text-neutral-500 animate-pulse">{t('loading' as any)}</span>}
-        {hasLrc && !isItunes && <span className="ml-2 text-xs text-[#1db954] font-semibold">{t('playerSynced' as any)}</span>}
+        {hasLrc && !isItunes && <span className="ml-2 text-xs text-[#1ed760] font-semibold">{t('playerSynced' as any)}</span>}
         {isItunes && <span className="ml-2 text-xs text-neutral-500">{t('playerPreviewNoSync' as any)}</span>}
       </div>
 
@@ -296,7 +297,7 @@ export const FullScreenPlayer: React.FC = () => {
                     color: isActive ? '#ffffff' : isPast ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.45)',
                     transform: isActive ? 'scale(1.02)' : 'scale(1)',
                     transformOrigin: isMobileLayout ? 'center center' : 'left center',
-                    textShadow: isActive ? '0 0 24px rgba(29,185,84,0.5)' : 'none',
+                    textShadow: isActive ? 'none' : 'none',
                   }}
                 >
                   {line.text}
@@ -349,8 +350,8 @@ export const FullScreenPlayer: React.FC = () => {
   )
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-[#1a1a1a] to-black z-50 flex flex-col text-white select-none overflow-hidden"
-      style={{padding: 'clamp(16px, 3vw, 48px)'}}>
+    <div className="fixed inset-0 z-50 flex flex-col text-white select-none overflow-hidden"
+      style={{ padding: 'clamp(16px, 3vw, 48px)', background: `linear-gradient(to bottom, ${coverColor}, color-mix(in srgb, ${coverColor} 35%, black))` }}>
 
       {/* Шапка плеера */}
       <div className="flex justify-between items-center w-full max-w-6xl mx-auto mb-4 shrink-0">
@@ -409,7 +410,7 @@ export const FullScreenPlayer: React.FC = () => {
             </svg>
             <h2 className="text-sm font-bold text-neutral-400 uppercase tracking-widest">{t('playerLyricsTitle' as any)}</h2>
             {lrcLoading && <span className="ml-2 text-xs text-neutral-500 animate-pulse">{t('loading' as any)}</span>}
-            {hasLrc && <span className="ml-2 text-xs text-[#1db954] font-semibold">{t('playerSynced' as any)}</span>}
+            {hasLrc && <span className="ml-2 text-xs text-[#1ed760] font-semibold">{t('playerSynced' as any)}</span>}
           </div>
 
           <div
@@ -442,7 +443,7 @@ export const FullScreenPlayer: React.FC = () => {
                         fontSize: isActive ? 'clamp(1.1rem, 2vw, 1.5rem)' : 'clamp(0.9rem, 1.5vw, 1.15rem)',
                         fontWeight: isActive ? 800 : 500,
                         color: isActive ? '#ffffff' : isPast ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.45)',
-                        textShadow: isActive ? '0 0 24px rgba(29,185,84,0.5)' : 'none',
+                        textShadow: isActive ? 'none' : 'none',
                       }}
                     >
                       {line.text}
@@ -511,7 +512,7 @@ export const FullScreenPlayer: React.FC = () => {
                 className="flex-1 w-1.5 bg-neutral-700 rounded-full cursor-pointer relative flex flex-col-reverse"
               >
                 <div
-                  className={`w-full rounded-full transition-colors ${isDraggingMobileVolume ? 'bg-[#1db954]' : 'bg-neutral-300'}`}
+                  className={`w-full rounded-full transition-colors ${isDraggingMobileVolume ? 'bg-[#1ed760]' : 'bg-neutral-300'}`}
                   style={{height: `${volume * 100}%`}}
                 >
                   <div
@@ -548,7 +549,7 @@ export const FullScreenPlayer: React.FC = () => {
                   className="flex-1 bg-neutral-800 h-1.5 rounded-full relative cursor-pointer select-none"
                 >
                   <div className="h-1.5 rounded-full bg-white" style={{width: `${progress * 100}%`}}>
-                    <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white transition-opacity ${isDraggingSeek ? 'opacity-100 bg-[#1db954]' : 'opacity-0'}`} />
+                    <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white transition-opacity ${isDraggingSeek ? 'opacity-100 bg-[#1ed760]' : 'opacity-0'}`} />
                   </div>
                 </div>
                 <p className="w-7 text-left shrink-0">{formatTime(totalTime)}</p>
@@ -563,7 +564,7 @@ export const FullScreenPlayer: React.FC = () => {
       </div>
 
       {/* Панель управління */}
-      <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-3 pt-4 shrink-0 border-t border-neutral-900 md:border-none">
+      <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-3 pt-4 shrink-0 ">
 
         {/* Прогрес-бар десктоп */}
         <div className="hidden md:flex items-center gap-3 w-full text-xs text-[#b3b3b3]">
@@ -573,8 +574,8 @@ export const FullScreenPlayer: React.FC = () => {
             onMouseDown={handleSeekMouseDown}
             className="flex-1 bg-[#4d4d4d] h-1 rounded-full cursor-pointer group relative select-none"
           >
-            <div className="h-1 rounded-full bg-white group-hover:bg-[#1db954] transition-colors relative" style={{width: `${progress * 100}%`}}>
-              <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white transition-opacity ${isDraggingSeek ? 'opacity-100 bg-[#1db954]' : 'opacity-0 group-hover:opacity-100'}`} />
+            <div className="h-1 rounded-full bg-white group-hover:bg-[#1ed760] transition-colors relative" style={{width: `${progress * 100}%`}}>
+              <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white transition-opacity ${isDraggingSeek ? 'opacity-100 bg-[#1ed760]' : 'opacity-0 group-hover:opacity-100'}`} />
             </div>
           </div>
           <p className="w-9 shrink-0">{formatTime(totalTime)}</p>
@@ -582,22 +583,11 @@ export const FullScreenPlayer: React.FC = () => {
 
         {/* Кнопки керування */}
         <div className="flex items-center gap-6 sm:gap-8 md:gap-10">
-          <img onClick={toggleShuffle}
-            className={`w-4 h-4 md:w-5 md:h-5 cursor-pointer transition hover:scale-110 ${shuffle ? 'opacity-100' : 'opacity-70'}`}
-            style={shuffle ? {filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)'} : undefined}
-            src={assets.shuffle_icon} alt="Shuffle"
-          />
-          <img onClick={previous} className="w-5 h-5 md:w-6 md:h-6 cursor-pointer opacity-80 hover:opacity-100 hover:scale-110 transition" src={assets.prev_icon} alt="Previous" />
-          {playStatus
-            ? <img onClick={pause} className="w-12 h-12 md:w-14 md:h-14 cursor-pointer hover:scale-105 transition" src={assets.pause_icon} alt="Pause" />
-            : <img onClick={play} className="w-12 h-12 md:w-14 md:h-14 cursor-pointer hover:scale-105 transition" src={assets.play_icon} alt="Play" />
-          }
-          <img onClick={next} className="w-5 h-5 md:w-6 md:h-6 cursor-pointer opacity-80 hover:opacity-100 hover:scale-110 transition" src={assets.next_icon} alt="Next" />
-          <img onClick={toggleLoop}
-            className={`w-4 h-4 md:w-5 md:h-5 cursor-pointer transition hover:scale-110 ${loop ? 'opacity-100' : 'opacity-70'}`}
-            style={loop ? {filter: 'invert(56%) sepia(90%) saturate(500%) hue-rotate(80deg)'} : undefined}
-            src={assets.loop_icon} alt="Loop"
-          />
+          <button type="button" aria-label={t('ctrlShuffle')} aria-pressed={shuffle} onClick={toggleShuffle} className={`hover:scale-110 transition cursor-pointer ${shuffle ? 'text-[#1ed760]' : 'text-white/70 hover:text-white'}`}><ShuffleIcon size={20} /></button>
+          <button type="button" aria-label={t('ctrlPrev')} onClick={previous} className="text-white/80 hover:text-white hover:scale-110 transition cursor-pointer"><PrevIcon size={24} /></button>
+          <PlayButton playing={playStatus} onClick={playStatus ? pause : play} size={56} variant="white" />
+          <button type="button" aria-label={t('ctrlNext')} onClick={next} className="text-white/80 hover:text-white hover:scale-110 transition cursor-pointer"><NextIcon size={24} /></button>
+          <button type="button" aria-label={t('ctrlRepeat')} aria-pressed={loop} onClick={toggleLoop} className={`hover:scale-110 transition cursor-pointer ${loop ? 'text-[#1ed760]' : 'text-white/70 hover:text-white'}`}><RepeatIcon size={20} /></button>
         </div>
 
         {/* Гучність десктоп */}
@@ -613,8 +603,8 @@ export const FullScreenPlayer: React.FC = () => {
           </button>
           <div ref={volumeBgRef} onMouseDown={handleVolumeMouseDown} onTouchStart={handleVolumeMouseDown}
             className="flex-1 bg-[#4d4d4d] h-1 rounded-full cursor-pointer group relative flex items-center">
-            <div className="h-1 rounded-full bg-white group-hover:bg-[#1db954] transition-colors relative flex items-center" style={{width: `${volume * 100}%`}}>
-              <div className={`absolute right-0 w-3 h-3 rounded-full bg-white transition-opacity ${isDraggingVolume ? 'opacity-100 bg-[#1db954]' : 'opacity-0 group-hover:opacity-100'}`} style={{transform: 'translateX(50%)'}} />
+            <div className="h-1 rounded-full bg-white group-hover:bg-[#1ed760] transition-colors relative flex items-center" style={{width: `${volume * 100}%`}}>
+              <div className={`absolute right-0 w-3 h-3 rounded-full bg-white transition-opacity ${isDraggingVolume ? 'opacity-100 bg-[#1ed760]' : 'opacity-0 group-hover:opacity-100'}`} style={{transform: 'translateX(50%)'}} />
             </div>
           </div>
           <span className="text-xs text-neutral-500 w-8 text-right shrink-0">{Math.round(volume * 100)}%</span>

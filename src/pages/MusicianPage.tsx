@@ -20,7 +20,7 @@ interface Song {
   album: string | null
   playCount: number
   createdAt: string
-  source: 'local' | 'itunes'
+  source: 'local' | 'audius' | 'itunes'
 }
 
 interface Album {
@@ -38,7 +38,7 @@ interface Playlist {
   songs: Song[]
 }
 
-interface ItunesTrack {
+interface AudiusTrack {
   name: string
   artist: string
   image: string
@@ -46,7 +46,7 @@ interface ItunesTrack {
   duration: string
   desc: string
   genre: string
-  source: 'itunes'
+  source: 'audius'
   externalId: string
   alreadyAdded?: boolean
 }
@@ -87,7 +87,7 @@ function Toast({ msg, ok }: { msg: string; ok: boolean }) {
   return (
     <div
       className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-sm font-semibold shadow-2xl animate-bounce-once
-        ${ok ? 'bg-[#1db954] text-black' : 'bg-red-500 text-white'}`}
+        ${ok ? 'bg-[#1ed760] text-black' : 'bg-red-500 text-white'}`}
     >
       {msg}
     </div>
@@ -123,7 +123,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
   return (
     <div>
       <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-        {label}{required && <span className="text-[#1db954] ml-0.5">*</span>}
+        {label}{required && <span className="text-[#1ed760] ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -276,7 +276,7 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-neutral-800">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954] mb-0.5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760] mb-0.5">
               {isEdit ? t('editingTrack') : t('newTrack')}
             </p>
             <h3 className="text-white font-bold text-lg">
@@ -307,8 +307,8 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
 
             <Field label={t('coverLabel')}>
               <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-700 hover:border-[#1db954]/50 cursor-pointer transition group">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500 group-hover:text-[#1db954] transition shrink-0">
+                <label className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-700 hover:border-[#1ed760]/50 cursor-pointer transition group">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500 group-hover:text-[#1ed760] transition shrink-0">
                     <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
                   </svg>
                   <span className="text-sm text-neutral-400 group-hover:text-neutral-200 transition truncate">
@@ -323,8 +323,8 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
             </Field>
 
             <Field label={t('audioLabel')} required={!isEdit}>
-              <label className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-700 hover:border-[#1db954]/50 cursor-pointer transition group">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500 group-hover:text-[#1db954] transition shrink-0">
+              <label className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-700 hover:border-[#1ed760]/50 cursor-pointer transition group">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-neutral-500 group-hover:text-[#1ed760] transition shrink-0">
                   <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
                 </svg>
                 <span className="text-sm text-neutral-400 group-hover:text-neutral-200 transition truncate">
@@ -355,7 +355,7 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
 
             <div className="flex items-center gap-3 justify-end pt-2">
               {loading && progress && (
-                <span className="text-[#1db954] text-xs animate-pulse">{progress}</span>
+                <span className="text-[#1ed760] text-xs animate-pulse">{progress}</span>
               )}
               <button type="button" onClick={onClose} className="px-4 py-2 rounded-full text-sm font-bold text-neutral-300 hover:text-white border border-neutral-700 hover:border-neutral-500 transition">
                 {t('cancelBtn')}
@@ -363,7 +363,7 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
               <button
                 type="submit"
                 disabled={loading || (!isEdit && !form.file && !audioFile)}
-                className="px-6 py-2 rounded-full text-sm font-bold bg-[#1db954] hover:bg-[#1ed760] text-black transition disabled:opacity-40 flex items-center gap-2"
+                className="px-6 py-2 rounded-full text-sm font-bold bg-[#1ed760] hover:bg-[#3be477] text-black transition disabled:opacity-40 flex items-center gap-2"
               >
                 {loading ? (
                   <>
@@ -387,8 +387,8 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
           <div className="bg-[#1a1a1a] rounded-2xl shadow-2xl w-full max-w-sm border border-neutral-700 overflow-hidden">
             <div className="px-5 pt-5 pb-4 border-b border-neutral-800">
               <div className="flex items-center gap-2 mb-1">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#1db954"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954]">{t('trackUploaded')}</p>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#1ed760"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760]">{t('trackUploaded')}</p>
               </div>
               <p className="text-white font-bold text-base">«{savedSongName}»</p>
               <p className="text-neutral-500 text-xs mt-0.5">{t('addToPlaylistQ')}</p>
@@ -437,7 +437,7 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-white truncate group-hover:text-[#1db954] transition">{pl.name}</p>
+                          <p className="text-sm font-medium text-white truncate group-hover:text-[#1ed760] transition">{pl.name}</p>
                           <p className="text-xs text-neutral-600">{pl.songs?.length ?? 0} {t('tracksCount').toLowerCase()}</p>
                         </div>
                         {addingToPlaylist ? (
@@ -445,7 +445,7 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
                             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="32" strokeDashoffset="12"/>
                           </svg>
                         ) : (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" className="group-hover:stroke-[#1db954] transition shrink-0">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" className="group-hover:stroke-[#1ed760] transition shrink-0">
                             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                           </svg>
                         )}
@@ -462,20 +462,20 @@ function UploadModal({ token, albums, initial, onClose, onSaved }: {
   )
 }
 
-// ─── iTunes Search Modal ──────────────────────────────────────────────────────
+// ─── Audius Search Modal ──────────────────────────────────────────────────────
 
-function ItunesModal({ token, onClose, onImported }: {
+function AudiusModal({ token, onClose, onImported }: {
   token: string | null
   onClose: () => void
   onImported: (msg: string) => void
 }) {
   const { t } = useLanguage()
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<ItunesTrack[]>([])
+  const [results, setResults] = useState<AudiusTrack[]>([])
   const [searching, setSearching] = useState(false)
   const [importing, setImporting] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const [addChoiceTrack, setAddChoiceTrack] = useState<ItunesTrack | null>(null)
+  const [addChoiceTrack, setAddChoiceTrack] = useState<AudiusTrack | null>(null)
   const [playlists, setPlaylists] = useState<Playlist[]>([])
   const [loadingPlaylists, setLoadingPlaylists] = useState(false)
   const [addingToPlaylist, setAddingToPlaylist] = useState(false)
@@ -487,7 +487,7 @@ function ItunesModal({ token, onClose, onImported }: {
     setError('')
     setResults([])
     try {
-      const res = await fetch(`${API}/api/songs/itunes-preview?q=${encodeURIComponent(query)}`, {
+      const res = await fetch(`${API}/api/songs/external-search?q=${encodeURIComponent(query)}`, {
         headers: { Authorization: `Bearer ${token ?? ''}` },
       })
       const data = await res.json()
@@ -515,13 +515,13 @@ function ItunesModal({ token, onClose, onImported }: {
     }
   }
 
-  const openAddChoice = (track: ItunesTrack) => {
+  const openAddChoice = (track: AudiusTrack) => {
     setAddChoiceTrack(track)
     setPlaylistError('')
     fetchPlaylists()
   }
 
-  const importTrack = async (track: ItunesTrack): Promise<string> => {
+  const importTrack = async (track: AudiusTrack): Promise<string> => {
     const body = {
       name: track.name,
       artist: track.artist,
@@ -530,7 +530,8 @@ function ItunesModal({ token, onClose, onImported }: {
       duration: track.duration,
       desc: track.desc,
       genre: track.genre,
-      source: 'itunes',
+      source: 'audius',
+      externalId: track.externalId,
     }
     const res = await fetch(`${API}/api/songs`, {
       method: 'POST',
@@ -588,10 +589,10 @@ function ItunesModal({ token, onClose, onImported }: {
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-neutral-800 shrink-0">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#fc3c44] mb-0.5">Apple Music</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#b3b3b3] mb-0.5">Audius</p>
             <h3 className="text-white font-bold text-lg flex items-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fc3c44"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
-              {t('itunesModalTitle')}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#b3b3b3"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+              {t('audiusModalTitle')}
             </h3>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition">
@@ -606,14 +607,14 @@ function ItunesModal({ token, onClose, onImported }: {
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && search()}
-              placeholder={t('itunesSearchPlaceholder')}
+              placeholder={t('audiusSearchPlaceholder')}
               className="musician-input flex-1"
               autoFocus
             />
             <button
               onClick={search}
               disabled={searching || !query.trim()}
-              className="px-5 py-2 rounded-xl text-sm font-bold bg-[#fc3c44] hover:bg-[#ff4d56] text-white transition disabled:opacity-40 shrink-0 flex items-center gap-2"
+              className="px-5 py-2 rounded-xl text-sm font-bold bg-[#b3b3b3] hover:bg-[#ff4d56] text-white transition disabled:opacity-40 shrink-0 flex items-center gap-2"
             >
               {searching ? (
                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -622,7 +623,7 @@ function ItunesModal({ token, onClose, onImported }: {
               ) : (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               )}
-              {t('itunesSearch')}
+              {t('audiusSearch')}
             </button>
           </div>
           {error && (
@@ -637,7 +638,7 @@ function ItunesModal({ token, onClose, onImported }: {
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mx-auto mb-3 text-neutral-700">
                 <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/>
               </svg>
-              {t('itunesHint')}
+              {t('audiusHint')}
             </div>
           )}
           {results.map(track => (
@@ -658,7 +659,7 @@ function ItunesModal({ token, onClose, onImported }: {
                 className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${
                   track.alreadyAdded
                     ? 'bg-neutral-800 text-neutral-500 cursor-default'
-                    : 'bg-[#fc3c44] hover:bg-[#ff4d56] text-white disabled:opacity-50'
+                    : 'bg-[#b3b3b3] hover:bg-[#ff4d56] text-white disabled:opacity-50'
                 }`}
               >
                 {importing === track.externalId ? (
@@ -682,7 +683,7 @@ function ItunesModal({ token, onClose, onImported }: {
         </div>
 
         <div className="px-6 py-4 border-t border-neutral-800 shrink-0">
-          <p className="text-xs text-neutral-600 text-center">{t('itunesFooter')}</p>
+          <p className="text-xs text-neutral-600 text-center">{t('audiusFooter')}</p>
         </div>
       </div>
 
@@ -716,8 +717,8 @@ function ItunesModal({ token, onClose, onImported }: {
                 disabled={!!importing || addingToPlaylist}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-[#282828] hover:bg-[#333] transition text-left disabled:opacity-50"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#1db954]/15 flex items-center justify-center shrink-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1db954" strokeWidth="2.5">
+                <div className="w-9 h-9 rounded-lg bg-[#1ed760]/15 flex items-center justify-center shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1ed760" strokeWidth="2.5">
                     <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
                   </svg>
                 </div>
@@ -726,7 +727,7 @@ function ItunesModal({ token, onClose, onImported }: {
                   <p className="text-xs text-neutral-500">{t('toMyLibrary')}</p>
                 </div>
                 {importing && (
-                  <svg className="animate-spin w-4 h-4 ml-auto text-[#1db954]" viewBox="0 0 24 24" fill="none">
+                  <svg className="animate-spin w-4 h-4 ml-auto text-[#1ed760]" viewBox="0 0 24 24" fill="none">
                     <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="32" strokeDashoffset="12"/>
                   </svg>
                 )}
@@ -760,7 +761,7 @@ function ItunesModal({ token, onClose, onImported }: {
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-white truncate group-hover:text-[#1db954] transition">{pl.name}</p>
+                          <p className="text-sm font-medium text-white truncate group-hover:text-[#1ed760] transition">{pl.name}</p>
                           <p className="text-xs text-neutral-600 truncate">{pl.songs?.length ?? 0} {t('tracksCount').toLowerCase()}</p>
                         </div>
                         {addingToPlaylist ? (
@@ -768,7 +769,7 @@ function ItunesModal({ token, onClose, onImported }: {
                             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="32" strokeDashoffset="12"/>
                           </svg>
                         ) : (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" className="group-hover:stroke-[#1db954] transition shrink-0">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" className="group-hover:stroke-[#1ed760] transition shrink-0">
                             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                           </svg>
                         )}
@@ -844,7 +845,7 @@ function CreatePlaylistModal({ token, songs, onClose, onCreated }: {
         {/* Header — фіксований */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-neutral-800 shrink-0">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954] mb-0.5">{t('newPlaylistLabel')}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760] mb-0.5">{t('newPlaylistLabel')}</p>
             <h3 className="text-white font-bold text-lg">{t('createPlaylistTitle')}</h3>
           </div>
           <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition">
@@ -887,7 +888,7 @@ function CreatePlaylistModal({ token, songs, onClose, onCreated }: {
             <button
               type="button"
               onClick={() => setIsPublic(v => !v)}
-              className={`w-12 h-7 rounded-full transition-colors relative shrink-0 ml-4 ${isPublic ? 'bg-[#1db954]' : 'bg-neutral-600'}`}
+              className={`w-12 h-7 rounded-full transition-colors relative shrink-0 ml-4 ${isPublic ? 'bg-[#1ed760]' : 'bg-neutral-600'}`}
             >
               <span className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${isPublic ? 'translate-x-6' : 'translate-x-1'}`} />
             </button>
@@ -910,14 +911,14 @@ function CreatePlaylistModal({ token, songs, onClose, onCreated }: {
                   <button
                     key={song._id}
                     onClick={() => toggleSong(song._id)}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-left transition ${selected ? 'bg-[#1db954]/15' : 'hover:bg-neutral-800'}`}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-left transition ${selected ? 'bg-[#1ed760]/15' : 'hover:bg-neutral-800'}`}
                   >
-                    <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition ${selected ? 'bg-[#1db954] border-[#1db954]' : 'border-neutral-600'}`}>
+                    <div className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition ${selected ? 'bg-[#1ed760] border-[#1ed760]' : 'border-neutral-600'}`}>
                       {selected && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>}
                     </div>
                     <img src={imgSrc(song.image)} alt={song.name} className="w-8 h-8 rounded object-cover shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <p className={`text-sm font-medium truncate ${selected ? 'text-[#1db954]' : 'text-white'}`}>{song.name}</p>
+                      <p className={`text-sm font-medium truncate ${selected ? 'text-[#1ed760]' : 'text-white'}`}>{song.name}</p>
                       <p className="text-xs text-neutral-500 truncate">{song.duration}</p>
                     </div>
                   </button>
@@ -935,7 +936,7 @@ function CreatePlaylistModal({ token, songs, onClose, onCreated }: {
             type="button"
             onClick={handleCreate}
             disabled={loading || !name.trim()}
-            className="px-6 py-2 rounded-full text-sm font-bold bg-[#1db954] hover:bg-[#1ed760] text-black transition disabled:opacity-40 flex items-center gap-2"
+            className="px-6 py-2 rounded-full text-sm font-bold bg-[#1ed760] hover:bg-[#3be477] text-black transition disabled:opacity-40 flex items-center gap-2"
           >
             {loading ? (
               <>
@@ -982,7 +983,7 @@ export default function MusicianPage() {
   const [myPlaylistsCount, setMyPlaylistsCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [uploadModal, setUploadModal] = useState<{ song?: Song } | null>(null)
-  const [itunesModal, setItunesModal] = useState(false)
+  const [audiusModal, setAudiusModal] = useState(false)
   const [playlistModal, setPlaylistModal] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
   const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
@@ -1070,7 +1071,7 @@ export default function MusicianPage() {
       {/* ── Header ── */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#1db954] mb-1">{t('musicianStudio')}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#1ed760] mb-1">{t('musicianStudio')}</p>
           <h1 className="text-2xl sm:text-3xl font-black text-white">{t('myTracks')}</h1>
         </div>
         {/* Action buttons */}
@@ -1086,17 +1087,17 @@ export default function MusicianPage() {
             {t('createPlaylistBtn')}
           </button>
           <button
-            onClick={() => setItunesModal(true)}
+            onClick={() => setAudiusModal(true)}
             className="flex items-center gap-2 bg-[#282828] hover:bg-[#3a3a3a] text-white px-4 py-2.5 rounded-full text-sm font-bold transition active:scale-95 border border-neutral-700"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="#fc3c44">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#b3b3b3">
               <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/>
             </svg>
-            <span>iTunes</span>
+            <span>Audius</span>
           </button>
           <button
             onClick={() => setUploadModal({})}
-            className="flex items-center gap-2 bg-[#1db954] hover:bg-[#1ed760] text-black px-5 py-2.5 rounded-full text-sm font-bold transition active:scale-95"
+            className="flex items-center gap-2 bg-[#1ed760] hover:bg-[#3be477] text-black px-5 py-2.5 rounded-full text-sm font-bold transition active:scale-95"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             {t('uploadTrack')}
@@ -1114,7 +1115,7 @@ export default function MusicianPage() {
         <StatCard
           label={t('playsCount')}
           value={totalPlays.toLocaleString('uk-UA')}
-          color="text-[#1db954]"
+          color="text-[#1ed760]"
           icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>}
         />
         <StatCard
@@ -1134,17 +1135,17 @@ export default function MusicianPage() {
       {topSong && topSong.playCount > 0 && (
         <div
           className="relative rounded-2xl overflow-hidden p-5 flex items-center gap-4 cursor-pointer group"
-          style={{ background: 'linear-gradient(135deg, #1db95422 0%, #181818 100%)' }}
+          style={{ background: 'linear-gradient(135deg, #1ed76022 0%, #181818 100%)' }}
           onClick={() => handlePlay(topSong)}
         >
-          <div className="absolute inset-0 border border-[#1db954]/20 rounded-2xl pointer-events-none" />
+          <div className="absolute inset-0 border border-[#1ed760]/20 rounded-2xl pointer-events-none" />
           <img src={imgSrc(topSong.image)} alt={topSong.name} className="w-16 h-16 rounded-xl object-cover shadow-lg shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#1db954] mb-0.5">{t('mostPopularTrack')}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#1ed760] mb-0.5">{t('mostPopularTrack')}</p>
             <p className="text-white font-bold text-lg truncate">{topSong.name}</p>
             <p className="text-neutral-400 text-sm">{topSong.playCount.toLocaleString('uk-UA')} {t('plays')}</p>
           </div>
-          <div className="w-11 h-11 rounded-full bg-[#1db954] flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-lg shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#1ed760] flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-lg shrink-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="black"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           </div>
         </div>
@@ -1182,15 +1183,15 @@ export default function MusicianPage() {
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => setItunesModal(true)}
+                onClick={() => setAudiusModal(true)}
                 className="px-4 py-2 rounded-full text-sm font-bold bg-[#282828] text-white hover:bg-[#3a3a3a] transition border border-neutral-700 flex items-center gap-1.5"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="#fc3c44"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
-                iTunes
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#b3b3b3"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+                Audius
               </button>
               <button
                 onClick={() => setUploadModal({})}
-                className="px-5 py-2 rounded-full text-sm font-bold bg-[#1db954] text-black hover:bg-[#1ed760] transition"
+                className="px-5 py-2 rounded-full text-sm font-bold bg-[#1ed760] text-black hover:bg-[#3be477] transition"
               >
                 {t('uploadTrackBtn')}
               </button>
@@ -1219,7 +1220,7 @@ export default function MusicianPage() {
                   {/* Index / Play icon */}
                   <div className="w-8 flex items-center justify-center shrink-0">
                     {isPlaying ? (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="#1db954">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="#1ed760">
                         <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
                       </svg>
                     ) : (
@@ -1236,14 +1237,14 @@ export default function MusicianPage() {
                   <div className="flex items-center gap-3 min-w-0">
                     <img src={imgSrc(song.image)} alt={song.name} className="w-10 h-10 rounded-lg object-cover shrink-0 shadow" />
                     <div className="min-w-0">
-                      <p className={`text-sm font-semibold truncate ${isPlaying ? 'text-[#1db954]' : 'text-white'}`}>
+                      <p className={`text-sm font-semibold truncate ${isPlaying ? 'text-[#1ed760]' : 'text-white'}`}>
                         {song.name}
                       </p>
                       <p className="text-xs text-neutral-500 truncate flex items-center gap-1">
                         {song.duration}
-                        {song.source === 'itunes' && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#fc3c44] font-medium">
-                            · <svg width="8" height="8" viewBox="0 0 24 24" fill="#fc3c44"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>iTunes
+                        {song.source !== 'local' && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#b3b3b3] font-medium">
+                            · <svg width="8" height="8" viewBox="0 0 24 24" fill="#b3b3b3"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>Audius
                           </span>
                         )}
                       </p>
@@ -1314,10 +1315,10 @@ export default function MusicianPage() {
         />
       )}
 
-      {itunesModal && (
-        <ItunesModal
+      {audiusModal && (
+        <AudiusModal
           token={token}
-          onClose={() => setItunesModal(false)}
+          onClose={() => setAudiusModal(false)}
           onImported={(msg) => { showToast(msg); fetchMySongs() }}
         />
       )}
@@ -1355,7 +1356,7 @@ export default function MusicianPage() {
           transition: border-color 0.15s;
         }
         .musician-input:focus {
-          border-color: #1db954;
+          border-color: #1ed760;
         }
         .musician-input option {
           background: #1a1a1a;

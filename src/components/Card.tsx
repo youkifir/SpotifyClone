@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { assets } from '../assets/assets'
 import AddToPlaylistMenu from './AddToPlaylistMenu'
+import PlayButton from './PlayButton'
 
 interface CardProps {
   to?: string
@@ -39,20 +39,22 @@ function Card({ to, image, name, desc, onClick, isActive, songId, fluid }: CardP
   return (
     <div
       onClick={handleClick}
-      className={`${fluid ? 'w-full min-w-0' : 'w-36 sm:w-45 shrink-0 snap-start'} bg-[#181818] rounded-lg p-3 sm:p-4 cursor-pointer group relative card-hover ripple-btn`}
+      className={`${fluid ? 'w-full min-w-0' : 'w-36 sm:w-46 shrink-0 snap-start'} rounded-md p-3 cursor-pointer group relative card-hover`}
     >
       <div className="relative overflow-hidden rounded-md">
         <img
           src={image}
           alt={name}
-          className="w-full aspect-square object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+          className="w-full aspect-square object-cover shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
         />
 
         {/* Кнопка Play */}
         {onClick && (
-          <div className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#1db954] shadow-lg flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition hover:scale-105">
-            <img src={isActive ? assets.pause_icon : assets.play_icon} alt="" className="w-4 h-4" />
-          </div>
+          <PlayButton
+            playing={!!isActive}
+            onClick={onClick}
+            className={`absolute bottom-2 right-2 shadow-[0_8px_8px_rgba(0,0,0,0.3)] ${isActive ? '' : 'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0'}`}
+          />
         )}
 
         {/* Кнопка ⋮ — тільки для треків */}
@@ -72,8 +74,8 @@ function Card({ to, image, name, desc, onClick, isActive, songId, fluid }: CardP
         )}
       </div>
 
-      <p className={`text-sm font-semibold mt-3 truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>{name}</p>
-      <p className="text-neutral-400 text-xs mt-1 line-clamp-2">{desc}</p>
+      <p className={`text-base mt-2 truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>{name}</p>
+      <p className="text-[#b3b3b3] text-sm mt-0.5 line-clamp-2">{desc}</p>
 
       {/* Меню додавання до плейліста */}
       {menuOpen && songId !== undefined && (

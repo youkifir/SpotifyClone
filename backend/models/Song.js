@@ -26,13 +26,13 @@ const songSchema = new mongoose.Schema(
       ref: 'Album',
       default: null,
     },
-    // Хто завантажив пісню (музикант або null для iTunes/seed)
+    // Хто завантажив пісню (музикант або null для зовнішніх треків)
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default: null,
     },
-    source:     { type: String, enum: ['local', 'itunes'], default: 'local' },
+    source:     { type: String, enum: ['local', 'audius', 'itunes'], default: 'local' },
     externalId: { type: String, default: null },
     // Лічильник прослуховувань — збільшується через POST /api/songs/:id/play
     playCount:  { type: Number, default: 0 },

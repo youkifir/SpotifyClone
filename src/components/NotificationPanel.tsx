@@ -57,7 +57,7 @@ const NotificationPanel: React.FC<Props> = ({ open, onClose }) => {
         {unreadCount > 0 && (
           <button
             onClick={markAllRead}
-            className='text-xs text-[#1db954] hover:underline transition'
+            className='text-xs text-[#1ed760] hover:underline transition'
           >
             {t('notifMarkAllRead')}
           </button>
@@ -87,12 +87,12 @@ const NotificationPanel: React.FC<Props> = ({ open, onClose }) => {
             key={notif._id}
             onClick={() => handleNotifClick(notif)}
             className={`flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-[#333] transition border-b border-[#333] last:border-none ${
-              !notif.read ? 'bg-[#1db954]/5' : ''
+              !notif.read ? 'bg-[#1ed760]/5' : ''
             }`}
           >
             {/* Іконка */}
             <div className={`mt-0.5 w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-              !notif.read ? 'bg-[#1db954]/20 text-[#1db954]' : 'bg-[#3e3e3e] text-neutral-400'
+              !notif.read ? 'bg-[#1ed760]/20 text-[#1ed760]' : 'bg-[#3e3e3e] text-neutral-400'
             }`}>
               <svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'>
                 <path d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/>
@@ -110,7 +110,7 @@ const NotificationPanel: React.FC<Props> = ({ open, onClose }) => {
 
             {/* Індикатор непрочитаного */}
             {!notif.read && (
-              <div className='w-2 h-2 rounded-full bg-[#1db954] shrink-0 mt-2' />
+              <div className='w-2 h-2 rounded-full bg-[#1ed760] shrink-0 mt-2' />
             )}
           </div>
         ))}

@@ -121,7 +121,7 @@ function ArtistPopup({ artistName, anchorEl, onClose }: ArtistPopupProps) {
         {/* Go to full page */}
         <button
           onClick={goToArtistPage}
-          className="mt-3 w-full text-xs text-[#1db954] hover:text-[#1ed760] border border-[#1db954]/40 hover:border-[#1db954] rounded-lg py-1.5 transition font-medium"
+          className="mt-3 w-full text-xs text-[#1ed760] hover:text-[#1ed760] border border-[#1ed760]/40 hover:border-[#1ed760] rounded-lg py-1.5 transition font-medium"
         >
           Переглянути всі треки →
         </button>
@@ -131,7 +131,7 @@ function ArtistPopup({ artistName, anchorEl, onClose }: ArtistPopupProps) {
       <div className="overflow-y-auto custom-scrollbar" style={{ maxHeight: 260 }}>
         {loading ? (
           <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-[#1db954] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-[#1ed760] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : songs.length === 0 ? (
           <div className="text-center text-neutral-500 text-sm py-8 px-4">Треки не знайдено</div>
@@ -146,7 +146,7 @@ function ArtistPopup({ artistName, anchorEl, onClose }: ArtistPopupProps) {
                   key={song.id}
                   onClick={() => { playWithId(song.id); onClose() }}
                   className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-white/10 transition group ${
-                    isActive ? 'text-[#1db954]' : 'text-neutral-300'
+                    isActive ? 'text-[#1ed760]' : 'text-neutral-300'
                   }`}
                 >
                   <span className="w-4 text-xs text-center shrink-0 text-neutral-500 group-hover:hidden">
@@ -157,7 +157,7 @@ function ArtistPopup({ artistName, anchorEl, onClose }: ArtistPopupProps) {
                   <img src={resolveUrl(song.image)} alt={song.name} className="w-9 h-9 rounded object-cover shrink-0" />
 
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1db954]' : 'text-white'}`}>
+                    <p className={`text-sm font-medium truncate ${isActive ? 'text-[#1ed760]' : 'text-white'}`}>
                       {song.name}
                     </p>
                     {song.desc && <p className="text-xs text-neutral-500 truncate">{song.desc}</p>}

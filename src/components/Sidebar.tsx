@@ -7,6 +7,7 @@ import { onLikeChanged } from '../hooks/Uselike'
 import { onPlaylistSongAdded } from './AddToPlaylistMenu'
 import CreatePlaylistModal from './CreatePlaylistModal'
 import ConfirmDialog from './ConfirmDialog'
+import { HeartIcon, LibraryIcon, PlusIcon, SearchIcon } from './icons'
 import type { Playlist as CreatedPlaylist } from './CreatePlaylistModal'
 
 const API = 'http://localhost:5000'
@@ -76,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
 
   const [tab, setTab] = useState<'playlists' | 'artists'>('playlists')
   const [sortOrder, setSortOrder] = useState<SortOrder>('recent')
+  const [libraryQuery, setLibraryQuery] = useState('')
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const sortMenuRef = useRef<HTMLDivElement>(null)
 
@@ -194,8 +196,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
 
   const sortedPlaylistsList = useMemo(() => {
     if (!playlists.length) return []
-    const likedSongs = playlists.filter(p => p.isLikedSongs)
-    const restPlaylists = playlists.filter(p => !p.isLikedSongs && !p.isRecommended)
+    const matches = (name: string) => name.toLowerCase().includes(libraryQuery.trim().toLowerCase())
+    const likedSongs = playlists.filter(p => p.isLikedSongs && matches(t('likedSongsTitle')))
+    const restPlaylists = playlists.filter(p => !p.isLikedSongs && !p.isRecommended && matches(p.name))
     const sorted = [...restPlaylists].sort((a, b) => {
       switch (sortOrder) {
         case 'name': return a.name.localeCompare(b.name)
@@ -209,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
       }
     })
     return [...likedSongs, ...sorted]
-  }, [playlists, sortOrder])
+  }, [playlists, sortOrder, libraryQuery, t])
 
   const handlePlaylistCreated = (newPlaylist: CreatedPlaylist) => {
     setPlaylists((prev) => {
@@ -249,17 +252,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
   // ─── Thumbnail плейлиста ───────────────────────────────────────────────────
   const PlaylistThumb = ({ playlist, size = 'md' }: { playlist: Playlist; size?: 'sm' | 'md' }) => {
     const img = resolveImage(playlist)
-    const cls = size === 'sm' ? 'w-9 h-9' : 'w-11 h-11'
+    const cls = size === 'sm' ? 'w-9 h-9' : 'w-12 h-12'
 
     if (playlist.isLikedSongs) {
       return (
         <div
           className={`${cls} rounded-md shrink-0 flex items-center justify-center shadow-md`}
-          style={{ background: 'linear-gradient(135deg, #4b2f8a 0%, #1d89e4 100%)' }}
+          style={{ background: 'linear-gradient(135deg, #450af5, #c4efd9)' }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
+          <HeartIcon size={18} filled className="text-white" />
         </div>
       )
     }
@@ -295,14 +296,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
       <Link
         to={`/playlist/${playlist._id}`}
         onClick={onClose}
-        className="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors group cursor-pointer"
+        className="flex items-center gap-3 p-2 rounded-md hover:bg-white/10 transition-colors group cursor-pointer"
       >
         <PlaylistThumb playlist={playlist} />
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-sm text-white truncate group-hover:text-[#1db954] transition-colors leading-tight">
+          <p className="text-base text-white truncate leading-snug">
             {displayName}
           </p>
-          <p className="text-xs text-neutral-500 truncate mt-0.5 leading-tight">
+          <p className="text-sm text-[#b3b3b3] truncate leading-snug">
             {subtext}
           </p>
         </div>
@@ -331,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
         <Link
           to={`/playlist/${playlist._id}`}
           onClick={onClose}
-          className="flex items-center justify-center w-11 h-11 rounded-md hover:scale-105 transition-transform"
+          className="flex items-center justify-center w-12 h-12 rounded-md hover:scale-105 transition-transform"
         >
           <PlaylistThumb playlist={playlist} size="md" />
         </Link>
@@ -350,7 +351,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
           className="flex items-center justify-center hover:scale-105 transition-transform"
         >
           {artistImg
-            ? <img src={artistImg} alt={name} className="w-11 h-11 rounded-full object-cover shadow-md ring-2 ring-transparent hover:ring-[#1db954] transition-all" />
+            ? <img src={artistImg} alt={name} className="w-11 h-11 rounded-full object-cover shadow-md ring-2 ring-transparent hover:ring-[#1ed760] transition-all" />
             : <div className="w-11 h-11 rounded-full bg-[#2a2a2a] flex items-center justify-center text-lg shadow-md">🎤</div>
           }
         </Link>
@@ -375,11 +376,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
                   onClick={onToggleCollapse}
                   className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors group/lib"
                 >
-                  <img
-                    src={assets.stack_icon}
-                    alt="Library"
-                    className="w-5 h-5 opacity-70 group-hover/lib:opacity-100 transition-opacity"
-                  />
+                  <LibraryIcon size={24} className="text-[#b3b3b3] group-hover/lib:text-white transition-colors" />
                 </button>
               </CollapsedTooltip>
 
@@ -388,11 +385,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
                   onClick={() => setIsModalOpen(true)}
                   className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors group/plus"
                 >
-                  <img
-                    src={assets.plus_icon}
-                    alt="Plus"
-                    className="w-5 h-5 opacity-70 group-hover/plus:opacity-100 transition-opacity"
-                  />
+                  <PlusIcon size={18} className="text-[#b3b3b3] group-hover/plus:text-white transition-colors" />
                 </button>
               </CollapsedTooltip>
             </div>
@@ -461,27 +454,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
           {/* Header */}
           <div className="px-3 pt-3 pb-1 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <img className="w-5 h-5 opacity-80" src={assets.stack_icon} alt="Library" />
-              <span className="font-bold text-sm text-white tracking-wide">{t('yourLibrary')}</span>
+              <LibraryIcon size={24} className="text-[#b3b3b3]" />
+              <span className="font-bold text-base text-white">{t('yourLibrary')}</span>
             </div>
             <div className="flex items-center gap-1">
               {tab === 'playlists' && (
                 <button
                   onClick={() => setIsModalOpen(true)}
                   title={t('createPlaylist')}
+                  aria-label={t('createPlaylist')}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors group/plus"
                 >
-                  <img src={assets.plus_icon} alt="Plus" className="w-4 h-4 opacity-60 group-hover/plus:opacity-100 transition-opacity" />
+                  <PlusIcon size={18} className="text-[#b3b3b3] group-hover/plus:text-white transition-colors" />
                 </button>
               )}
               <button
                 onClick={onToggleCollapse}
                 title={t('sidebarCollapse')}
+                aria-label={t('sidebarCollapse')}
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors group/arr"
               >
                 <img
                   src={assets.arrow_icon}
-                  alt="Collapse"
+                  alt=""
                   className="w-4 h-4 opacity-60 group-hover/arr:opacity-100 transition-opacity"
                 />
               </button>
@@ -498,18 +493,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
           <div className="flex gap-1.5 px-2">
             <button
               onClick={() => setTab('playlists')}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-all ${tab === 'playlists'
-                  ? 'bg-white text-black shadow'
-                  : 'bg-[#242424] text-neutral-400 hover:text-white hover:bg-[#2a2a2a]'
+              className={`text-sm px-3 h-8 rounded-full cursor-pointer transition-colors ${tab === 'playlists'
+                  ? 'bg-white text-black'
+                  : 'bg-white/10 text-white hover:bg-white/15'
                 }`}
             >
               {t('sidebarTabPlaylists')}
             </button>
             <button
               onClick={() => setTab('artists')}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full transition-all ${tab === 'artists'
-                  ? 'bg-white text-black shadow'
-                  : 'bg-[#242424] text-neutral-400 hover:text-white hover:bg-[#2a2a2a]'
+              className={`text-sm px-3 h-8 rounded-full cursor-pointer transition-colors ${tab === 'artists'
+                  ? 'bg-white text-black'
+                  : 'bg-white/10 text-white hover:bg-white/15'
                 }`}
             >
               {t('sidebarTabArtists')}
@@ -518,16 +513,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
 
           {/* Sort row */}
           {tab === 'playlists' && token && playlists.length > 0 && (
-            <div className="px-2" ref={sortMenuRef}>
-              <div className="relative">
+            <div className="px-2 flex items-center justify-between gap-2" ref={sortMenuRef}>
+              <label className="flex items-center gap-2 min-w-0 flex-1 h-8 px-2 rounded text-[#b3b3b3] focus-within:bg-white/10 focus-within:text-white">
+                <SearchIcon size={16} className="shrink-0" />
+                <input
+                  value={libraryQuery}
+                  onChange={(e) => setLibraryQuery(e.target.value)}
+                  placeholder={t('librarySearch')}
+                  aria-label={t('librarySearch')}
+                  className="min-w-0 w-full bg-transparent text-sm text-white placeholder-[#b3b3b3] outline-none"
+                />
+              </label>
+              <div className="relative shrink-0">
                 <button
                   onClick={() => setSortMenuOpen(o => !o)}
-                  className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-white transition px-2 py-1 rounded-md hover:bg-white/5"
+                  className="flex items-center gap-1.5 text-sm text-[#b3b3b3] hover:text-white transition px-1 py-1 rounded-md hover:bg-white/5"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 6h18M7 12h10M11 18h2" />
                   </svg>
-                  <span className="font-semibold truncate max-w-[120px]">
+                  <span className="truncate max-w-[110px]">
                     {sortOrder === 'recent' ? t('sortRecent')
                       : sortOrder === 'name' ? t('sortByName')
                         : sortOrder === 'artist' ? t('sortByArtist')
@@ -540,7 +545,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
                 </button>
 
                 {sortMenuOpen && (
-                  <div className="absolute top-full left-0 mt-1 bg-[#282828] rounded-lg shadow-2xl z-50 overflow-hidden min-w-[180px] border border-white/5">
+                  <div className="absolute top-full right-0 mt-1 bg-[#282828] rounded-lg shadow-2xl z-50 overflow-hidden min-w-[180px] border border-white/5">
                     {([
                       { key: 'recent', label: t('sortRecent') },
                       { key: 'name', label: t('sortByName') },
@@ -551,7 +556,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
                         key={key}
                         onClick={() => { setSortOrder(key); setSortMenuOpen(false) }}
                         className={`w-full text-left px-4 py-2.5 text-xs flex items-center justify-between gap-3 transition-colors
-                          ${sortOrder === key ? 'text-[#1db954] font-semibold' : 'text-neutral-300'} hover:bg-white/5`}
+                          ${sortOrder === key ? 'text-[#1ed760] font-semibold' : 'text-neutral-300'} hover:bg-white/5`}
                       >
                         {label}
                         {sortOrder === key && (
@@ -632,15 +637,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, colla
                         key={name}
                         to={`/artist/${encodeURIComponent(name)}`}
                         onClick={onClose}
-                        className="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors group cursor-pointer"
+                        className="flex items-center gap-3 p-2 rounded-md hover:bg-white/10 transition-colors group cursor-pointer"
                       >
                         {artistImg
-                          ? <img src={artistImg} alt={name} className="w-10 h-10 rounded-full object-cover shrink-0 shadow" />
-                          : <div className="w-10 h-10 rounded-full bg-[#282828] shrink-0 flex items-center justify-center text-lg">🎤</div>
+                          ? <img src={artistImg} alt={name} className="w-12 h-12 rounded-full object-cover shrink-0" />
+                          : <div className="w-12 h-12 rounded-full bg-[#282828] shrink-0 flex items-center justify-center text-lg">🎤</div>
                         }
                         <div className="min-w-0">
-                          <p className="font-medium text-sm text-white truncate group-hover:text-[#1db954] transition-colors leading-tight">{name}</p>
-                          <p className="text-xs text-neutral-500 mt-0.5 leading-tight">{t('artistLabel2')}</p>
+                          <p className="text-base text-white truncate leading-snug">{name}</p>
+                          <p className="text-sm text-[#b3b3b3] leading-snug">{t('artistLabel2')}</p>
                         </div>
                       </Link>
                     )

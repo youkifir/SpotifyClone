@@ -11,7 +11,7 @@ export function emitLikeChanged() {
 }
 export function onLikeChanged(cb: () => void) {
   likeEventTarget.addEventListener(LIKED_SONGS_CHANGED, cb)
-  return () => likeEventTarget.removeEventListener(LIKED_SONGS_CHANGED, cb)
+  return () => { likeEventTarget.removeEventListener(LIKED_SONGS_CHANGED, cb) }
 }
 
 export function useLike() {
@@ -37,6 +37,9 @@ export function useLike() {
   useEffect(() => {
     fetchLiked()
   }, [fetchLiked])
+
+  // Серце є в кількох місцях одночасно (плеєр, панель, списки), тримаємо їх синхронними
+  useEffect(() => onLikeChanged(fetchLiked), [fetchLiked])
 
   const toggleLike = useCallback(async (songId: string | number) => {
     if (!token) return
